@@ -1,0 +1,6 @@
+{
+  "name": "CHRONOVA | Haute Horlogerie",
+  "description": "The digital flagship of CHRONOVA, an independent luxury watchmaking house. Time, made tangible.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

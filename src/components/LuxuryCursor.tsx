@@ -72,7 +72,7 @@ export const LuxuryCursor: React.FC = () => {
             backgroundColor: isHovered && cursorText ? 'rgba(11, 12, 14, 0.85)' : 'transparent',
           }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="w-8 h-8 rounded-full border border-[#C5B28B]/40 flex items-center justify-center backdrop-blur-[2px]"
+          className="w-8 h-8 rounded-full border border-[#C5B28B]/40 flex items-center justify-center bg-[#07080A]/20"
         >
           {cursorText && (
             <motion.span

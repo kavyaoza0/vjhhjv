@@ -5,9 +5,9 @@ import { horologyAudio } from '../utils/audio';
 const CHAPTERS = [
   { id: 'hero', num: '01', label: 'Maison' },
   { id: 'traverse', num: '02', label: 'Traverse' },
-  { id: 'reveal', num: '03', label: 'Cinema' },
+  { id: 'reveal', num: '03', label: 'Craft' },
   { id: 'movement', num: '04', label: 'Calibre' },
-  { id: 'materials', num: '05', label: 'Craft' },
+  { id: 'materials', num: '05', label: 'Materials' },
   { id: 'studio', num: '06', label: 'Atelier' },
   { id: 'collection', num: '07', label: 'Dossier' },
   { id: 'enquire', num: '08', label: 'Enquire' },
@@ -38,8 +38,7 @@ export const SideNavHUD: React.FC<{ onNavigate: (id: string) => void }> = ({ onN
   };
 
   return (
-    <div className="fixed right-6 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-end space-y-4 pointer-events-auto">
-      <div className="w-[1px] h-12 bg-gradient-to-b from-transparent to-[#F7F5F0]/20 mb-2" />
+    <div className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-end space-y-2.5 liquid-glass-capsule px-3 py-4 rounded-2xl pointer-events-auto">
       {CHAPTERS.map((ch) => {
         const isActive = activeSection === ch.id;
         return (
@@ -47,38 +46,37 @@ export const SideNavHUD: React.FC<{ onNavigate: (id: string) => void }> = ({ onN
             key={ch.id}
             onClick={() => handleClick(ch.id)}
             data-cursor="GOTO"
-            className="group flex items-center space-x-3 py-1 focus:outline-none"
+            className="group flex items-center space-x-2.5 py-0.5 focus:outline-none"
           >
             <span
-              className={`text-[9px] font-mono-tech tracking-widest uppercase transition-all duration-300 ${
+              className={`text-[10px] font-mono-tech tracking-wider transition-all duration-200 ${
                 isActive
-                  ? 'text-[#C5B28B] translate-x-0 opacity-100 font-bold'
-                  : 'text-[#8E9297]/60 translate-x-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-0'
+                  ? 'text-[#C5B28B] opacity-100 font-semibold'
+                  : 'text-[#9CA3AF] opacity-0 group-hover:opacity-100'
               }`}
             >
               {ch.label}
             </span>
             <div className="flex items-center space-x-1.5">
               <span
-                className={`text-[10px] font-mono-tech transition-colors duration-300 ${
-                  isActive ? 'text-[#F7F5F0] font-semibold' : 'text-[#8E9297]/40 group-hover:text-[#8E9297]'
+                className={`text-[10px] font-mono-tech tabular-nums transition-colors duration-200 ${
+                  isActive ? 'text-[#F7F5F0] font-semibold' : 'text-[#9CA3AF]/60 group-hover:text-[#D1D5DB]'
                 }`}
               >
                 {ch.num}
               </span>
               <motion.div
                 animate={{
-                  width: isActive ? 18 : 6,
-                  backgroundColor: isActive ? '#C5B28B' : 'rgba(247, 245, 240, 0.2)',
+                  width: isActive ? 14 : 5,
+                  backgroundColor: isActive ? '#C5B28B' : 'rgba(255, 255, 255, 0.22)',
                 }}
-                transition={{ duration: 0.3 }}
-                className="h-[1.5px] rounded-full"
+                transition={{ duration: 0.25 }}
+                className="h-[2px] rounded-full"
               />
             </div>
           </button>
         );
       })}
-      <div className="w-[1px] h-12 bg-gradient-to-t from-transparent to-[#F7F5F0]/20 mt-2" />
     </div>
   );
 };

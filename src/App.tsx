@@ -27,7 +27,14 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080A] text-[#F7F5F0] selection:bg-[#C5B28B]/30 selection:text-white flex flex-col relative">
+    <div className="min-h-screen bg-[#050608] text-[#F7F5F0] selection:bg-[#C5B28B]/30 selection:text-white flex flex-col relative">
+      {/* Ambient Liquid Caustic Light Field for Translucent Glass Refraction */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div className="absolute -top-48 left-1/4 w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.09)_0%,rgba(197,178,139,0.02)_45%,transparent_72%)] blur-3xl" />
+        <div className="absolute top-[38%] -right-32 w-[620px] h-[620px] rounded-full bg-[radial-gradient(circle,rgba(196,210,232,0.08)_0%,rgba(142,155,176,0.02)_45%,transparent_72%)] blur-3xl" />
+        <div className="absolute -bottom-48 left-[12%] w-[720px] h-[720px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.07)_0%,rgba(140,152,172,0.02)_48%,transparent_75%)] blur-3xl" />
+      </div>
+
       {/* Luxury Magnetic Reticle Cursor */}
       <LuxuryCursor />
 
@@ -37,45 +44,45 @@ export default function App() {
       {/* Vertical Chapter Indicator HUD */}
       <SideNavHUD onNavigate={scrollToSection} />
 
-      {/* Fixed Luxury Minimalist Navigation */}
+      {/* Floating Liquid Glass Top Navigation */}
       <Navbar
         onNavigate={scrollToSection}
         onOpenEnquiry={handleOpenEnquiry}
       />
 
-      <main className="flex-1">
-        {/* 1. Hero Section: Time in its Purest Form */}
+      <main className="flex-1 relative z-10">
+        {/* 1. Hero Section: Time, Without Distraction */}
         <HeroSection
           onDiscover={() => scrollToSection('traverse')}
           onExploreMovement={() => scrollToSection('movement')}
         />
 
-        {/* 2. Scroll-to-Traverse 3D Experience (Kinetic Flight & Exploded View) */}
+        {/* 2. Photorealistic Optical Watch Traverse */}
         <ScrollToTraverse3D />
 
-        {/* 3. Scroll-Triggered Cinematic Product Reveal (Pinned Multi-Viewport Scrub) */}
+        {/* 3. Scroll-Triggered Cinematic Product Reveal */}
         <CinematicReveal />
 
-        {/* 3. The Movement: Calibre C-01 Horological Architecture */}
+        {/* 4. The Movement: Calibre C-01 Horological Architecture */}
         <MovementSection />
 
-        {/* 4. Materials and Craft: Titanium, Obsidian, Sapphire, Calfskin */}
+        {/* 5. Materials and Craft: Titanium, Obsidian, Sapphire */}
         <MaterialsSection />
 
-        {/* 5. A Quiet Interactive Detail: Showroom Loupe Studio */}
+        {/* 6. Interactive Watchmaker's Loupe Atelier */}
         <ShowroomStudio />
 
-        {/* 6. Collection and Flagship Specifications */}
+        {/* 7. Collection and Flagship Specifications */}
         <SpecificationsSection onOpenEnquiry={handleOpenEnquiry} />
 
-        {/* 7. Brand Philosophy: "Made to Outlast the Moment" */}
+        {/* 8. Brand Philosophy */}
         <PhilosophySection />
 
-        {/* 8. Enquiry Experience: "An Object to Keep" */}
+        {/* 9. Enquiry Experience */}
         <EnquirySection />
       </main>
 
-      {/* 9. Refined Editorial Footer with Geneva Clock */}
+      {/* 10. Editorial Footer with Geneva Clock */}
       <Footer onNavigate={scrollToSection} />
     </div>
   );

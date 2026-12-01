@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Download, CheckCircle2, AlertCircle } from 'lucide-react';
 import { watchImages } from '../assets/images';
 import { horologyAudio } from '../utils/audio';
 
@@ -15,17 +15,11 @@ export const SpecificationsSection: React.FC<SpecificationsSectionProps> = ({ on
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 4000);
 
-    // Generate downloadable text dossier
     const dossierContent = `=====================================================
 CHRONOVA HAUTE HORLOGERIE — TECHNICAL DOSSIER
 FLAGSHIP TIMEPIECE: CHRONOVA No. 01 (CONCEPT EDITION)
 PHILOSOPHY: "TIME, MADE TANGIBLE."
 =====================================================
-
-DISCLAIMER:
-CHRONOVA is a fictional independent luxury watchmaker created 
-as an exercise in horological design and engineering excellence. 
-All technical parameters represent coherent concept specifications.
 
 1. CASE ARCHITECTURE
 - Material: Grade 5 Titanium (Ti-6Al-4V)
@@ -33,32 +27,31 @@ All technical parameters represent coherent concept specifications.
 - Total Thickness: 9.8 mm (including box sapphire)
 - Lug-to-Lug Distance: 46.2 mm
 - Lug Width: 20 mm
-- Crown: Fluted ergonomic knurled crown with domed champagne monogram
+- Crown: 18-flute CNC-milled titanium crown with engraved shield seal
 - Front Crystal: Box-domed single-crystal sapphire with dual anti-reflective coating
-- Caseback: Exhibition sapphire crystal secured with 6 titanium fasteners
+- Caseback: Exhibition sapphire crystal secured with titanium fasteners
 - Water Resistance: 50 Metres (5 ATM / 165 ft)
 
 2. CALIBRE C-01 (CONCEPT SPECIFICATION)
 - Movement Type: Hand-wound mechanical movement
 - Diameter: 31.8 mm | Thickness: 3.9 mm
-- Regulating Organ: Free-sprung variable-inertia balance with 4 gold masselottes
+- Regulating Organ: Free-sprung variable-inertia balance
 - Frequency: 21,600 vibrations per hour (3 Hz)
 - Hairspring: Antimagnetic terminal curve silicon hairspring
 - Power Reserve: 72 hours (Isochronous twin co-axial barrels)
-- Jewel Count: 27 synthetic rubies in gold chatons
+- Jewel Count: 27 synthetic rubies in screwed gold chatons
 - Shock Protection: Dual Incabloc springs on balance staff
 - Finishing: Côtes de Genève stripes, circular perlage, hand-polished anglage
 
 3. DIAL & HANDS
 - Dial Base: Frosted Obsidian mineral wafer
 - Register: Recessed small-seconds sub-dial at 6 o'clock with concentric snailing
-- Indices: Applied faceted diamond-cut champagne gold batons
-- Hands: Faceted feuille hour and minute hands with polished center ridges
+- Indices: Applied faceted white gold batons (double baton at 12 o'clock)
+- Hands: Faceted champagne gold feuille hands & flame-blued seconds needle
 
 4. ATELIER ALLOCATION
 - Production: Strictly limited numbered concept editions
 - Indicative Concept Valuation: CHF 28,500
-- Bracelet Configuration: Integrated Grade 5 Titanium Sculpted H-Link Bracelet with Double Deployant Clasp
 
 CHRONOVA ATELIER — TIME, WITHOUT DISTRACTION.
 `;
@@ -75,166 +68,165 @@ CHRONOVA ATELIER — TIME, WITHOUT DISTRACTION.
   };
 
   return (
-    <section id="collection" className="py-24 bg-[#0E1013] border-t border-[#F7F5F0]/8">
+    <section id="collection" className="py-24 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-6 md:px-12 w-full">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <div>
-            <div className="text-[11px] font-mono-tech uppercase tracking-[0.25em] text-[#C5B28B] mb-2">
-              Chapter 05 / Flagship Dossier
+            <div className="text-xs font-mono-tech text-[#C5B28B] mb-2">
+              Flagship Dossier · Ref. CN-01
             </div>
-            <h2 className="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.08em] text-[#F7F5F0]">
-              COLLECTION & SPECIFICATIONS
+            <h2 className="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.04em] text-[#F7F5F0]">
+              Collection & Specifications
             </h2>
           </div>
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={handleDownloadSpec}
-              className="inline-flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#F7F5F0] border border-[#F7F5F0]/20 hover:border-[#C5B28B] px-4 py-2.5 rounded transition-colors"
-            >
-              {downloadSuccess ? (
-                <>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Dossier Downloaded</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-3.5 h-3.5 text-[#C5B28B]" />
-                  <span>Download Spec Sheet (.TXT)</span>
-                </>
-              )}
-            </button>
-          </div>
+
+          <button
+            onClick={handleDownloadSpec}
+            className="liquid-glass-pill inline-flex items-center space-x-2 text-xs font-mono-tech text-[#F7F5F0] hover:text-[#C5B28B] px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 self-start md:self-auto"
+          >
+            {downloadSuccess ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Dossier Downloaded</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5 text-[#C5B28B]" />
+                <span>Download Spec Sheet</span>
+              </>
+            )}
+          </button>
         </div>
 
-        {/* Flagship Hero Card & Specifications Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
-          {/* Overview Overview (5 Cols) */}
-          <div className="lg:col-span-5 bg-[#121418] border border-[#F7F5F0]/8 p-8 rounded-lg flex flex-col justify-between">
+        {/* Flagship Hero Card & Specifications Table */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+          {/* Flagship Overview Card (5 Cols) */}
+          <div className="lg:col-span-5 liquid-glass-elevated p-6 sm:p-8 rounded-3xl flex flex-col justify-between">
             <div>
-              {/* Authentic Photo Preview */}
-              <div className="w-full aspect-[16/10] rounded-lg overflow-hidden mb-6 border border-[#F7F5F0]/10 bg-[#0A0B0D]">
+              <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden mb-6 border border-white/15 bg-[#060709]">
                 <img
                   src={watchImages.heroDial}
                   alt="CHRONOVA No. 01 Flagship Timepiece"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
               </div>
 
-              <div className="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-[#C5B28B] mb-2">
+              <div className="text-xs font-mono-tech text-[#C5B28B] mb-1.5">
                 Flagship Concept Timepiece
               </div>
-              <h3 className="font-serif-luxury text-3xl md:text-4xl font-light text-[#F7F5F0] mb-2">
+              <h3 className="font-serif-luxury text-3xl md:text-4xl font-light text-[#F7F5F0] mb-1">
                 CHRONOVA No. 01
               </h3>
-              <div className="font-serif-luxury italic text-lg text-[#C5B28B] mb-6">
+              <div className="font-serif-luxury italic text-lg text-[#C5B28B] mb-5">
                 "Time, Made Tangible."
               </div>
 
-              <p className="font-sans-precision text-sm text-[#8E9297] font-light leading-relaxed mb-6">
-                Conceived as a pure distillation of horological permanence. Crafted in Grade 5 titanium with an obsidian dial, housing the proprietary hand-wound Calibre C-01.
+              <p className="font-sans-precision text-sm text-[#B2B8C2] font-light leading-relaxed mb-6">
+                Conceived as a pure study in horological permanence. Crafted in Grade 5 titanium with a frosted obsidian dial and hand-wound Calibre C-01.
               </p>
 
-              <div className="p-4 bg-[#0B0C0E]/60 rounded border border-[#F7F5F0]/5 space-y-3 mb-6">
+              <div className="border-t border-white/10 pt-4 space-y-3 mb-6">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Allocation Tier</span>
-                  <span className="font-sans-precision text-[#F7F5F0] font-medium">Bespoke Atelier Commission</span>
+                  <span className="font-mono-tech text-[#9CA3AF]">Allocation Tier</span>
+                  <span className="font-sans-precision text-[#F7F5F0] font-medium">Bespoke Commission</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Concept Valuation</span>
-                  <span className="font-mono-tech text-[#C5B28B] font-medium">CHF 28,500 (Indicative)</span>
+                  <span className="font-mono-tech text-[#9CA3AF]">Indicative Valuation</span>
+                  <span className="font-mono-tech text-[#C5B28B] font-medium tabular-nums">CHF 28,500</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Availability</span>
-                  <span className="font-sans-precision text-[#8E9297]">Concept Reservation Only</span>
+                  <span className="font-mono-tech text-[#9CA3AF]">Availability</span>
+                  <span className="font-sans-precision text-[#B2B8C2]">Concept Reservation</span>
                 </div>
               </div>
             </div>
 
             <button
               onClick={onOpenEnquiry}
-              className="w-full text-center py-3.5 px-6 bg-[#F7F5F0] text-[#0B0C0E] hover:bg-[#C5B28B] transition-colors uppercase font-sans-precision text-xs font-semibold tracking-[0.2em]"
+              className="liquid-glass-btn w-full text-center py-3.5 px-6 rounded-xl uppercase font-sans-precision text-xs font-semibold tracking-[0.18em] transition-all"
             >
-              Request Private Atelier Enquiry
+              Request Private Enquiry
             </button>
           </div>
 
-          {/* Specifications Table (7 Cols) */}
-          <div className="lg:col-span-7 bg-[#121418] border border-[#F7F5F0]/8 rounded-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#F7F5F0]/8 flex items-center justify-between">
-              <span className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#F7F5F0]">
+          {/* Technical Specifications Table (7 Cols) */}
+          <div className="lg:col-span-7 liquid-glass-surface rounded-3xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+              <span className="text-xs font-mono-tech text-[#F7F5F0]">
                 Full Technical Specifications
               </span>
-              <span className="text-[10px] font-mono-tech text-[#8E9297]">
-                Ref: CN-01-TITANIUM
+              <span className="text-xs font-mono-tech text-[#9CA3AF]">
+                Ref. CN-01-Ti
               </span>
             </div>
 
-            <div className="divide-y divide-[#F7F5F0]/5 text-xs font-sans-precision">
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Case Dimensions</span>
-                <span className="md:col-span-2 text-[#F7F5F0]">
-                  Diameter: 39.5 mm • Height: 9.8 mm • Lug-to-Lug: 46.2 mm
+            <div className="divide-y divide-white/8 text-xs font-sans-precision">
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Case Dimensions</span>
+                <span className="md:col-span-2 text-[#F7F5F0] tabular-nums">
+                  Diameter 39.5 mm · Height 9.8 mm · Lug-to-Lug 46.2 mm
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Case Material</span>
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Case Material</span>
                 <span className="md:col-span-2 text-[#F7F5F0]">
-                  Grade 5 Titanium (Ti-6Al-4V), circular satin-brushed with mirror-lapped bevels
+                  Grade 5 Titanium (Ti-6Al-4V), circular satin-brushed with hand-lapped mirror bevels
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Dial & Hands</span>
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Crown</span>
                 <span className="md:col-span-2 text-[#F7F5F0]">
-                  Frosted Obsidian face with recessed small seconds register at 6 o'clock; hand-faceted champagne gold feuille hands
+                  18-flute milled Grade 5 titanium crown with engraved geometric shield emblem
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Crystals</span>
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Dial & Hands</span>
                 <span className="md:col-span-2 text-[#F7F5F0]">
-                  Box-domed corundum sapphire front with dual anti-reflective coating; flat exhibition sapphire caseback
+                  Frosted obsidian dial, white gold batons, champagne feuille hands & blued sub-seconds needle
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Movement Architecture</span>
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Crystals</span>
                 <span className="md:col-span-2 text-[#F7F5F0]">
-                  Calibre C-01: In-house concept manual-wind movement, 21,600 vph (3 Hz)
+                  Box-domed corundum sapphire front with dual AR coating · Exhibition sapphire caseback
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Power Reserve</span>
-                <span className="md:col-span-2 text-[#F7F5F0]">
-                  72 hours via twin series-coupled barrels
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Movement</span>
+                <span className="md:col-span-2 text-[#F7F5F0] tabular-nums">
+                  Calibre C-01 manual-wind mechanical · 21,600 VPH (3 Hz)
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Jewels & Balance</span>
-                <span className="md:col-span-2 text-[#F7F5F0]">
-                  27 synthetic rubies in gold chatons; variable-inertia balance with silicon hairspring
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Power Reserve</span>
+                <span className="md:col-span-2 text-[#F7F5F0] tabular-nums">
+                  72 hours via twin series-coupled mainspring barrels
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Water Resistance</span>
-                <span className="md:col-span-2 text-[#F7F5F0]">
-                  50 Metres (5 ATM / 165 Feet)
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Jewels & Balance</span>
+                <span className="md:col-span-2 text-[#F7F5F0] tabular-nums">
+                  27 synthetic rubies in screwed gold chatons · Free-sprung balance with silicon hairspring
                 </span>
               </div>
-              <div className="px-6 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <span className="font-mono-tech text-[#8E9297] uppercase tracking-wider">Bracelet / Clasp</span>
-                <span className="md:col-span-2 text-[#F7F5F0]">
-                  Integrated Grade 5 Titanium sculpted H-link bracelet with hand-polished bevels and dual-pusher deployant safety clasp
+              <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <span className="font-mono-tech text-[#9CA3AF]">Water Resistance</span>
+                <span className="md:col-span-2 text-[#F7F5F0] tabular-nums">
+                  50 Metres (5 ATM / 165 ft)
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Fictional Concept Transparency Disclosure */}
-        <div className="p-5 rounded bg-[#15171B]/70 border border-[#F7F5F0]/8 flex items-start space-x-3.5">
+        {/* Concept Transparency Note */}
+        <div className="liquid-glass-surface p-5 rounded-2xl flex items-start space-x-3.5">
           <AlertCircle className="w-5 h-5 text-[#C5B28B] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#8E9297] font-sans-precision leading-relaxed">
+          <div className="text-xs text-[#A2A7B0] font-sans-precision leading-relaxed">
             <strong className="text-[#F7F5F0] font-medium">Concept Specification Disclosure: </strong>
-            CHRONOVA is a fictional independent watchmaking maison. All technical dimensions, materials, and movement features have been modeled with genuine horological rigor, but are presented as an illustrative product design and digital flagship experience. No real-world warranty, COSC certificate, or financial transaction is implied.
+            CHRONOVA is a fictional independent watchmaking maison. Dimensions, materials, and movement parameters are modeled with authentic horological rigor as a digital flagship concept.
           </div>
         </div>
       </div>

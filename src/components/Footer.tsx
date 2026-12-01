@@ -13,7 +13,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
   useEffect(() => {
     const updateTime = () => {
-      // Geneva is UTC+1 (or UTC+2 in DST)
       const now = new Date();
       const options: Intl.DateTimeFormatOptions = {
         timeZone: 'Europe/Zurich',
@@ -47,12 +46,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-[#08090B] border-t border-[#F7F5F0]/8 pt-20 pb-12 text-[#8E9297] font-sans-precision">
+    <footer className="border-t border-white/10 pt-20 pb-12 text-[#9CA3AF] font-sans-precision">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* Top Tier: Wordmark & Geneva Atelier Clock */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between pb-16 border-b border-[#F7F5F0]/8 gap-8">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between pb-14 border-b border-white/10 gap-8">
           <div>
-            <span className="font-serif-luxury text-3xl md:text-4xl tracking-[0.35em] text-[#F7F5F0] block">
+            <span className="font-serif-luxury text-3xl md:text-4xl tracking-[0.34em] text-[#F7F5F0] block">
               CHRONOVA
             </span>
             <span className="font-serif-luxury italic text-sm text-[#C5B28B] tracking-wider mt-1 block">
@@ -60,14 +58,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </span>
           </div>
 
-          <div className="flex items-center space-x-6">
-            <div className="bg-[#121418] px-4 py-2.5 rounded border border-[#F7F5F0]/8 flex items-center space-x-3">
+          <div className="flex items-center space-x-4">
+            <div className="liquid-glass-surface px-4 py-2.5 rounded-2xl flex items-center space-x-3">
               <Clock className="w-4 h-4 text-[#C5B28B]" />
               <div>
-                <div className="text-[9px] font-mono-tech uppercase tracking-widest text-[#8E9297]">
-                  Atelier Time (Geneva CET)
+                <div className="text-[10px] font-mono-tech text-[#9CA3AF]">
+                  Atelier Time (Geneva)
                 </div>
-                <div className="text-sm font-mono-tech text-[#F7F5F0] font-semibold">
+                <div className="text-sm font-mono-tech text-[#F7F5F0] font-semibold tabular-nums">
                   {genevaTime || '12:00:00'}
                 </div>
               </div>
@@ -75,8 +73,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
             <button
               onClick={scrollToTop}
-              className="p-3 bg-[#121418] hover:bg-[#181B20] text-[#F7F5F0] border border-[#F7F5F0]/8 rounded transition-colors focus:outline-none"
-              title="Return to peak"
+              className="liquid-glass-pill p-3 rounded-2xl text-[#F7F5F0] hover:text-[#C5B28B] transition-colors focus:outline-none"
+              title="Return to top"
               aria-label="Scroll to top"
             >
               <ArrowUp className="w-4 h-4" />
@@ -84,75 +82,71 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Middle Tier: Editorial Links & Horological Dispatch */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 py-16 border-b border-[#F7F5F0]/8">
-          {/* Brand Manifesto summary (5 Cols) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 py-14 border-b border-white/10">
           <div className="md:col-span-5 space-y-4">
-            <div className="text-xs font-mono-tech uppercase tracking-[0.25em] text-[#F7F5F0]">
+            <div className="text-xs font-mono-tech text-[#F7F5F0]">
               The House of Chronova
             </div>
-            <p className="text-sm text-[#8E9297] font-light leading-relaxed max-w-sm">
-              An independent horological exploration dedicated to the beauty of mechanical integrity, architectural restraint, and the timeless dignity of human handcraft.
+            <p className="text-sm text-[#A2A7B0] font-light leading-relaxed max-w-sm">
+              An independent horological exploration dedicated to mechanical integrity, architectural restraint, and hand-finished metallurgy.
             </p>
-            <div className="text-xs font-mono-tech text-[#C5B28B] pt-2">
-              Concept Series • No. 01 Edition
+            <div className="text-xs font-mono-tech text-[#C5B28B]">
+              Concept Series · No. 01 Edition
             </div>
           </div>
 
-          {/* Quick Chapters (3 Cols) */}
-          <div className="md:col-span-3 space-y-3 text-xs tracking-wider uppercase font-mono-tech">
-            <div className="text-[#F7F5F0] mb-2 font-semibold">Flagship Chapters</div>
+          <div className="md:col-span-3 space-y-2.5 text-xs font-sans-precision">
+            <div className="text-[#F7F5F0] font-semibold mb-3">Chapters</div>
             <div>
-              <button onClick={() => onNavigate('collection')} className="hover:text-[#C5B28B] transition-colors">
-                No. 01 Specifications
+              <button onClick={() => onNavigate('traverse')} className="hover:text-[#C5B28B] transition-colors">
+                Optical Traverse
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('movement')} className="hover:text-[#C5B28B] transition-colors">
-                Calibre C-01 Architecture
+                Calibre C-01
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('materials')} className="hover:text-[#C5B28B] transition-colors">
-                Titanium & Materials
+                Materials & Craft
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('studio')} className="hover:text-[#C5B28B] transition-colors">
-                Showroom 3D Studio
+                Atelier Loupe
               </button>
             </div>
             <div>
-              <button onClick={() => onNavigate('philosophy')} className="hover:text-[#C5B28B] transition-colors">
-                Brand Philosophy
+              <button onClick={() => onNavigate('collection')} className="hover:text-[#C5B28B] transition-colors">
+                Specifications
               </button>
             </div>
           </div>
 
-          {/* Horological Dispatch (4 Cols) */}
           <div className="md:col-span-4 space-y-4">
-            <div className="text-xs font-mono-tech uppercase tracking-[0.25em] text-[#F7F5F0]">
+            <div className="text-xs font-mono-tech text-[#F7F5F0]">
               The Chronova Gazette
             </div>
-            <p className="text-xs text-[#8E9297] font-light leading-relaxed">
-              Occasional private dispatches on mechanical horology, movement metallurgy, and atelier milestones.
+            <p className="text-xs text-[#A2A7B0] font-light leading-relaxed">
+              Occasional private notes on mechanical horology and atelier milestones.
             </p>
             {subscribed ? (
-              <div className="text-xs font-mono-tech text-emerald-400 bg-emerald-950/30 p-3 rounded border border-emerald-800/40">
-                ✓ Your address has been appended to the private dispatch ledger.
+              <div className="text-xs font-mono-tech text-emerald-400 liquid-glass-surface p-3 rounded-xl border-emerald-500/30">
+                Address registered for private dispatch.
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex">
+              <form onSubmit={handleSubscribe} className="flex gap-2">
                 <input
                   type="email"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="collector@domain.com"
-                  className="bg-[#121418] border border-[#F7F5F0]/10 text-xs px-3.5 py-2.5 rounded-l text-[#F7F5F0] focus:outline-none focus:border-[#C5B28B] w-full"
+                  className="liquid-glass-input text-xs px-3.5 py-2.5 rounded-xl text-[#F7F5F0] focus:outline-none w-full"
                 />
                 <button
                   type="submit"
-                  className="bg-[#C5B28B] hover:bg-[#D4AF37] text-[#0B0C0E] text-xs font-mono-tech font-semibold px-4 py-2.5 rounded-r transition-colors"
+                  className="liquid-glass-btn text-xs font-sans-precision font-semibold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   Join
                 </button>
@@ -161,12 +155,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Bottom Tier: Legal & Fictional Transparency Notice */}
-        <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between text-xs font-mono-tech text-[#8E9297]/60 gap-4">
+        <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between text-xs font-mono-tech text-[#9CA3AF]/70 gap-4">
           <div>
-            © {new Date().getFullYear()} CHRONOVA HAUTE HORLOGERIE. All rights reserved.
+            © {new Date().getFullYear()} CHRONOVA HAUTE HORLOGERIE.
           </div>
-          <div className="text-[11px] text-[#8E9297]/70">
+          <div>
             Fictional horological brand & digital flagship concept.
           </div>
         </div>

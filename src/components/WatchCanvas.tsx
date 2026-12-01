@@ -347,6 +347,7 @@ export const WatchCanvas: React.FC<WatchCanvasProps> = ({
       window.removeEventListener('touchmove', handlePointerMove);
       window.removeEventListener('touchend', handlePointerUp);
 
+      watchHandles.dispose();
       renderer.dispose();
       if (container.contains(dom)) {
         container.removeChild(dom);

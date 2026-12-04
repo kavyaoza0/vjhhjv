@@ -166,23 +166,23 @@ export const CinematicReveal: React.FC = () => {
       ref={containerRef}
       className="relative text-[#F7F5F0] h-[360vh] border-t border-white/10"
     >
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-24 pb-8 px-6 md:px-12 overflow-hidden z-20">
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 sm:pb-8 px-4 sm:px-6 md:px-10 lg:px-12 overflow-hidden z-20">
         {/* Top Header */}
-        <div className="max-w-7xl mx-auto w-full flex items-end justify-between border-b border-white/10 pb-4 z-20">
+        <div className="max-w-7xl mx-auto w-full flex items-end justify-between border-b border-white/10 pb-3 sm:pb-4 z-20 shrink-0">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono-tech text-[#C5B28B] mb-1">
+            <div className="flex flex-wrap items-center gap-x-2 text-xs font-mono-tech text-[#C5B28B] mb-1">
               <span>Cinematic Study</span>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span className="text-[#9CA3AF]">Depth Sequence</span>
+              <span className="text-[#B5BBC5]">Depth Sequence</span>
             </div>
-            <h2 className="font-serif-luxury text-2xl sm:text-3xl md:text-4xl font-light tracking-[0.04em] text-[#F7F5F0]">
+            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
               Anatomy of Craft
             </h2>
           </div>
 
-          <div className="hidden sm:flex items-center space-x-3 text-xs font-mono-tech text-[#9CA3AF]">
+          <div className="hidden sm:flex items-center space-x-3 text-xs font-mono-tech text-[#B5BBC5]">
             <span className="flex items-center gap-1.5 text-[#C5B28B]">
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
               <motion.span>{focalDepthMM}</motion.span>
             </span>
             <span aria-hidden="true" className="text-white/30">·</span>
@@ -191,13 +191,13 @@ export const CinematicReveal: React.FC = () => {
         </div>
 
         {/* Central Optical Stage & Liquid Glass Commentary */}
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto z-20">
+        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center my-auto min-h-0 z-20">
           {/* Photographic Optical Stage (7 Cols) */}
           <div
             data-cursor="INSPECT"
-            className="lg:col-span-7 relative aspect-square sm:aspect-[4/3] lg:aspect-[16/11] max-h-[520px] rounded-3xl liquid-glass-elevated p-2 overflow-hidden group"
+            className="lg:col-span-7 relative w-full aspect-[16/10] sm:aspect-[16/10] lg:aspect-[16/11] max-h-[29vh] sm:max-h-[36vh] lg:max-h-[520px] rounded-2xl sm:rounded-3xl liquid-glass-elevated p-1.5 sm:p-2 overflow-hidden group"
           >
-            <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-[#060709]">
+            <div className="relative w-full h-full rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#060709]">
               {layers.map((layer) => (
                 <motion.div
                   key={layer.stage.id}
@@ -210,23 +210,23 @@ export const CinematicReveal: React.FC = () => {
                 >
                   <img
                     src={layer.stage.image}
-                    alt={layer.stage.title}
+                    alt={`${layer.stage.title} — ${layer.stage.subtitle}`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover select-none"
                   />
                 </motion.div>
               ))}
 
-              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/80 via-transparent to-[#050608]/20" />
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/85 via-transparent to-[#050608]/20" />
 
-              <div className="absolute top-4 left-4 liquid-glass-capsule px-3.5 py-1.5 rounded-xl text-xs font-mono-tech text-[#F7F5F0]">
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 liquid-glass-capsule px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-mono-tech text-[#F7F5F0]">
                 {currentStage.title}
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4 liquid-glass-capsule px-4 py-2.5 rounded-xl flex items-center justify-between text-xs font-sans-precision text-[#D1D5DB]">
+              <div className="hidden sm:flex absolute bottom-4 left-4 right-4 liquid-glass-capsule px-4 py-2.5 rounded-xl items-center justify-between text-xs font-sans-precision text-[#E2E6EE]">
                 <span className="truncate pr-4">{currentStage.macroInsight}</span>
-                <span className="text-[#C5B28B] font-mono-tech text-[11px] shrink-0 flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5" />
+                <span className="text-[#C5B28B] font-mono-tech text-xs shrink-0 flex items-center gap-1.5">
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{currentStage.depthLabel}</span>
                 </span>
               </div>
@@ -234,7 +234,7 @@ export const CinematicReveal: React.FC = () => {
           </div>
 
           {/* Liquid Glass Editorial Commentary Panel (5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-3 sm:space-y-4">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStage.id}
@@ -242,25 +242,25 @@ export const CinematicReveal: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="liquid-glass-surface p-7 sm:p-8 rounded-3xl"
+                className="liquid-glass-surface p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl"
               >
-                <div className="text-xs font-mono-tech text-[#C5B28B] mb-2 flex items-center justify-between">
+                <div className="text-xs font-mono-tech text-[#C5B28B] mb-1.5 sm:mb-2 flex items-center justify-between">
                   <span>Study 0{currentStage.step}</span>
-                  <span className="text-[#9CA3AF]">{currentStage.depthLabel}</span>
+                  <span className="text-[#B5BBC5]">{currentStage.depthLabel}</span>
                 </div>
 
-                <h3 className="font-serif-luxury text-2xl md:text-3xl font-light text-[#F7F5F0] mb-3 leading-snug">
+                <h3 className="font-serif-luxury text-xl sm:text-2xl lg:text-3xl font-normal text-[#F7F5F0] mb-2 sm:mb-3 leading-snug">
                   {currentStage.subtitle}
                 </h3>
 
-                <p className="font-sans-precision text-sm text-[#B2B8C2] font-light leading-relaxed mb-6">
+                <p className="font-sans-precision text-sm sm:text-[15px] text-[#C4C9D4] leading-relaxed mb-4 sm:mb-5 line-clamp-3 sm:line-clamp-none">
                   {currentStage.description}
                 </p>
 
-                <div className="border-t border-white/10 pt-5 space-y-2.5">
+                <div className="border-t border-white/10 pt-3 sm:pt-4 space-y-2">
                   {currentStage.highlightSpecs.map((spec, sIdx) => (
-                    <div key={sIdx} className="flex items-center space-x-2.5 text-xs font-sans-precision text-[#E5E7EB]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#C5B28B] shrink-0" />
+                    <div key={sIdx} className="flex items-center space-x-2.5 text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#C5B28B] shrink-0" aria-hidden="true" />
                       <span>{spec}</span>
                     </div>
                   ))}
@@ -269,18 +269,21 @@ export const CinematicReveal: React.FC = () => {
             </AnimatePresence>
 
             {/* Liquid Glass Stage Selector */}
-            <div className="liquid-glass-capsule p-1.5 rounded-2xl flex items-center gap-1">
+            <div className="liquid-glass-capsule p-1.5 rounded-2xl flex items-center gap-1" role="group" aria-label="Depth study stages">
               {REVEAL_STAGES.map((stg, idx) => {
                 const isActive = idx === activeStageIdx;
                 return (
                   <button
+                    type="button"
                     key={stg.id}
                     onClick={() => jumpToStage(idx)}
+                    aria-current={isActive ? 'step' : undefined}
+                    aria-label={`Stage 0${stg.step}: ${stg.subtitle}`}
                     data-cursor="STAGE"
-                    className={`flex-1 py-2 text-center text-xs font-mono-tech rounded-xl transition-all focus:outline-none ${
+                    className={`flex-1 py-2 min-h-[40px] text-center text-xs sm:text-[13px] font-mono-tech rounded-xl transition-all ${
                       isActive
-                        ? 'bg-white/90 text-[#07080A] font-semibold'
-                        : 'text-[#9CA3AF] hover:text-white hover:bg-white/10'
+                        ? 'bg-white/95 text-[#07080A] font-semibold'
+                        : 'text-[#B5BBC5] hover:text-white hover:bg-white/10'
                     }`}
                   >
                     0{stg.step}
@@ -292,16 +295,17 @@ export const CinematicReveal: React.FC = () => {
         </div>
 
         {/* Bottom Progress Line */}
-        <div className="max-w-7xl mx-auto w-full z-20 pt-2">
-          <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#9CA3AF] mb-2">
+        <div className="max-w-7xl mx-auto w-full z-20 pt-2 shrink-0">
+          <div className="flex items-center justify-between text-xs font-mono-tech text-[#B5BBC5] mb-2">
             <span className="flex items-center gap-1.5">
-              <Sliders className="w-3 h-3 text-[#C5B28B]" /> Continuous Optical Depth Scrub
+              <Sliders className="w-3.5 h-3.5 text-[#C5B28B]" aria-hidden="true" />
+              <span>Continuous Optical Depth Scrub</span>
             </span>
             <span className="text-[#C5B28B] tabular-nums">
               Stage 0{activeStageIdx + 1} / 05
             </span>
           </div>
-          <div className="relative w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
+          <div className="relative w-full h-[2px] bg-white/15 rounded-full overflow-hidden">
             <motion.div
               style={{ scaleX: smoothProgress }}
               className="absolute inset-0 bg-gradient-to-r from-[#C5B28B] via-[#F7F5F0] to-[#C5B28B] origin-left"

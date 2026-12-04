@@ -18,6 +18,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const navItems = [
     { label: 'Traverse', id: 'traverse' },
     { label: 'Calibre', id: 'movement' },
@@ -32,48 +42,55 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
   };
 
   return (
-    <header className="fixed top-4 left-0 right-0 z-50 px-4 md:px-8 pointer-events-none">
+    <header className="fixed top-2.5 sm:top-4 left-0 right-0 z-50 px-3 sm:px-5 md:px-8 pointer-events-none">
       <div
-        className={`max-w-7xl mx-auto px-6 md:px-8 rounded-2xl liquid-glass-capsule pointer-events-auto transition-all duration-300 ${
-          scrolled ? 'py-3 shadow-[0_24px_60px_rgba(0,0,0,0.85)]' : 'py-3.5'
+        className={`max-w-7xl mx-auto px-4 sm:px-6 md:px-8 rounded-2xl liquid-glass-capsule pointer-events-auto transition-all duration-300 ${
+          scrolled ? 'py-2.5 sm:py-3 shadow-[0_24px_60px_rgba(0,0,0,0.85)]' : 'py-3 sm:py-3.5'
         }`}
       >
-        <div className="flex items-center justify-between gap-8">
+        <div className="flex items-center justify-between gap-3 sm:gap-6 lg:gap-8">
           {/* Zone 1: Single-Line Brand Wordmark */}
           <button
+            type="button"
             onClick={() => handleLinkClick('hero')}
-            className="font-serif-luxury text-xl md:text-2xl tracking-[0.34em] text-[#F7F5F0] hover:text-[#C5B28B] transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5B28B]/50 rounded"
+            aria-label="CHRONOVA Home"
+            className="font-serif-luxury text-lg sm:text-xl md:text-2xl tracking-[0.2em] sm:tracking-[0.28em] md:tracking-[0.34em] text-[#F7F5F0] hover:text-[#C5B28B] transition-colors whitespace-nowrap shrink-0 min-h-[40px] flex items-center focus-visible:outline-2 focus-visible:outline-[#C5B28B] rounded"
           >
             CHRONOVA
           </button>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-8 text-xs tracking-[0.18em] uppercase font-sans-precision font-medium text-[#F7F5F0]/75">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs tracking-[0.16em] uppercase font-sans-precision font-medium text-[#E2E6EE]/85">
             {navItems.map((item) => (
               <button
+                type="button"
                 key={item.id}
                 onClick={() => handleLinkClick(item.id)}
-                className="relative transition-colors duration-200 hover:text-[#F7F5F0] py-1 whitespace-nowrap shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5B28B]/50 rounded"
+                className="relative transition-colors duration-200 hover:text-[#F7F5F0] py-2 px-1 whitespace-nowrap shrink-0 group rounded"
               >
                 {item.label}
-                <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-gradient-to-r from-[#F7F5F0] to-[#C5B28B] transition-all duration-300 group-hover:w-full" />
+                <span className="absolute bottom-1 left-1 right-1 scale-x-0 origin-left h-[1px] bg-gradient-to-r from-[#F7F5F0] to-[#C5B28B] transition-transform duration-300 group-hover:scale-x-100" />
               </button>
             ))}
           </nav>
 
           {/* Zone 3: Single Primary Action + Mobile Trigger */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
+              type="button"
               onClick={onOpenEnquiry}
-              className="liquid-glass-btn px-5 py-2 rounded-xl text-xs tracking-[0.18em] uppercase font-sans-precision font-semibold transition-all duration-200 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5B28B]"
+              className="liquid-glass-btn px-3.5 sm:px-5 py-2 min-h-[40px] rounded-xl text-xs tracking-[0.14em] sm:tracking-[0.18em] uppercase font-sans-precision font-semibold transition-all duration-200 whitespace-nowrap shrink-0"
             >
               Enquire
             </button>
 
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl text-[#F7F5F0] hover:bg-white/10 transition-colors focus:outline-none"
-              aria-label="Toggle Navigation"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#F7F5F0] hover:bg-white/10 transition-colors"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -82,17 +99,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
 
         {/* Mobile Liquid Glass Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-3 pt-4 pb-2 border-t border-white/10 flex flex-col space-y-3">
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            className="lg:hidden mt-3 pt-3 pb-2 border-t border-white/10 flex flex-col gap-1"
+          >
             {navItems.map((item) => (
               <button
+                type="button"
                 key={item.id}
                 onClick={() => handleLinkClick(item.id)}
-                className="text-left text-xs uppercase tracking-[0.22em] text-[#F7F5F0]/85 hover:text-[#C5B28B] py-2 px-2 rounded-lg hover:bg-white/5 transition-colors whitespace-nowrap"
+                className="text-left text-sm uppercase tracking-[0.18em] text-[#F7F5F0]/90 hover:text-[#C5B28B] min-h-[44px] px-3 rounded-xl hover:bg-white/5 transition-colors whitespace-nowrap"
               >
                 {item.label}
               </button>
             ))}
-          </div>
+          </nav>
         )}
       </div>
     </header>

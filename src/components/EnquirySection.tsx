@@ -75,69 +75,70 @@ export const EnquirySection: React.FC = () => {
   };
 
   return (
-    <section id="enquire" className="py-28 border-t border-white/10">
-      <div className="max-w-4xl mx-auto px-6 md:px-12 w-full">
-        <div className="text-center mb-14">
+    <section id="enquire" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full">
+        <div className="text-center mb-10 sm:mb-14">
           <span className="text-xs font-mono-tech text-[#C5B28B] mb-2 block">
             Atelier Consultation · Geneva
           </span>
-          <h2 className="font-serif-luxury text-4xl sm:text-5xl md:text-6xl font-light tracking-[0.04em] text-[#F7F5F0]">
+          <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
             An Object to Keep
           </h2>
-          <p className="font-sans-precision text-sm md:text-base text-[#A2A7B0] font-light max-w-lg mx-auto mt-4 leading-relaxed">
+          <p className="font-sans-precision text-[15px] sm:text-base text-[#B8BEC8] max-w-lg mx-auto mt-4 leading-relaxed">
             Register your interest in CHRONOVA No. 01. We engage with collectors through quiet, personal dialogue.
           </p>
         </div>
 
         {/* Liquid Glass Form Card */}
-        <div className="liquid-glass-elevated rounded-3xl p-8 md:p-12 relative">
+        <div className="liquid-glass-elevated rounded-3xl p-5 sm:p-8 md:p-12 relative">
           {submittedCode ? (
-            <div className="text-center py-4 space-y-6">
+            <div className="text-center py-4 space-y-6" role="status" aria-live="polite">
               <div className="w-14 h-14 liquid-glass-pill rounded-full flex items-center justify-center mx-auto border-[#C5B28B]/40">
-                <CheckCircle2 className="w-7 h-7 text-[#C5B28B]" />
+                <CheckCircle2 className="w-7 h-7 text-[#C5B28B]" aria-hidden="true" />
               </div>
 
               <div>
                 <span className="text-xs font-mono-tech text-[#C5B28B]">
                   Dossier Registered
                 </span>
-                <h3 className="font-serif-luxury text-3xl font-light text-[#F7F5F0] mt-1 mb-2">
+                <h3 className="font-serif-luxury text-2xl sm:text-3xl font-normal text-[#F7F5F0] mt-1 mb-2">
                   Thank you, {formData.fullName}.
                 </h3>
-                <p className="font-sans-precision text-sm text-[#B2B8C2] max-w-md mx-auto leading-relaxed">
+                <p className="font-sans-precision text-[15px] text-[#C4C9D4] max-w-md mx-auto leading-relaxed">
                   Your enquiry for CHRONOVA No. 01 has been logged in the concept registry.
                 </p>
               </div>
 
-              <div className="liquid-glass-surface p-5 rounded-2xl max-w-md mx-auto flex items-center justify-between">
+              <div className="liquid-glass-surface p-4 sm:p-5 rounded-2xl max-w-md mx-auto flex flex-wrap items-center justify-between gap-3">
                 <div className="text-left">
-                  <div className="text-[11px] font-mono-tech text-[#9CA3AF]">
+                  <div className="text-xs font-mono-tech text-[#A8AFB9]">
                     Reference Code
                   </div>
-                  <div className="font-mono-tech text-lg text-[#F7F5F0] tracking-wider mt-0.5 font-medium">
+                  <div className="font-mono-tech text-base sm:text-lg text-[#F7F5F0] tracking-wider mt-0.5 font-medium">
                     {submittedCode}
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={handleCopyCode}
-                  className="liquid-glass-pill flex items-center space-x-1.5 text-xs font-mono-tech text-[#C5B28B] hover:text-white px-3.5 py-2 rounded-xl transition-colors"
+                  className="liquid-glass-pill flex items-center space-x-1.5 text-xs sm:text-[13px] font-mono-tech text-[#C5B28B] hover:text-white px-4 py-2 min-h-[40px] rounded-xl transition-colors"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Copy</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="max-w-lg mx-auto liquid-glass-surface p-4 rounded-2xl text-left flex items-start space-x-3 text-xs text-[#A2A7B0] leading-relaxed">
-                <AlertCircle className="w-4 h-4 text-[#C5B28B] shrink-0 mt-0.5" />
+              <div className="max-w-lg mx-auto liquid-glass-surface p-4 rounded-2xl text-left flex items-start space-x-3 text-xs sm:text-[13px] text-[#B8BEC8] leading-relaxed">
+                <AlertCircle className="w-4 h-4 text-[#C5B28B] shrink-0 mt-0.5" aria-hidden="true" />
                 <p>
                   <strong className="text-[#F7F5F0] font-medium">Concept Registry Note: </strong>
                   This flagship enquiry is an interactive digital concept demonstration. No binding financial transaction has been processed.
@@ -146,84 +147,94 @@ export const EnquirySection: React.FC = () => {
 
               <div className="pt-2">
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="text-xs font-mono-tech text-[#9CA3AF] hover:text-[#F7F5F0] underline decoration-[#C5B28B]/40 underline-offset-4 transition-colors"
+                  className="text-xs sm:text-[13px] font-mono-tech text-[#B5BBC5] hover:text-[#F7F5F0] underline decoration-[#C5B28B]/40 underline-offset-4 py-2 px-3 min-h-[40px] rounded-lg transition-colors"
                 >
                   Submit Another Enquiry
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5 sm:space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
-                  <label htmlFor="fullName" className="block text-xs font-mono-tech text-[#B2B8C2] mb-2">
+                  <label htmlFor="fullName" className="block text-xs sm:text-[13px] font-mono-tech text-[#D1D5DB] mb-2">
                     Client Full Name *
                   </label>
                   <input
                     id="fullName"
                     type="text"
+                    required
+                    aria-invalid={Boolean(errors.fullName)}
+                    aria-describedby={errors.fullName ? 'fullName-error' : undefined}
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                     placeholder="e.g. Jean-Luc Laurent"
-                    className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm text-[#F7F5F0] placeholder-[#9CA3AF]/45 focus:outline-none transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all"
                   />
                   {errors.fullName && (
-                    <span className="text-xs text-rose-400 mt-1 block font-sans-precision">
+                    <span id="fullName-error" role="alert" className="text-xs text-rose-400 mt-1.5 block font-sans-precision">
                       {errors.fullName}
                     </span>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-xs font-mono-tech text-[#B2B8C2] mb-2">
+                  <label htmlFor="email" className="block text-xs sm:text-[13px] font-mono-tech text-[#D1D5DB] mb-2">
                     Email Address *
                   </label>
                   <input
                     id="email"
                     type="email"
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="client@domain.com"
-                    className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm text-[#F7F5F0] placeholder-[#9CA3AF]/45 focus:outline-none transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all"
                   />
                   {errors.email && (
-                    <span className="text-xs text-rose-400 mt-1 block font-sans-precision">
+                    <span id="email-error" role="alert" className="text-xs text-rose-400 mt-1.5 block font-sans-precision">
                       {errors.email}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
-                  <label htmlFor="location" className="block text-xs font-mono-tech text-[#B2B8C2] mb-2">
-                    City & Country *
+                  <label htmlFor="location" className="block text-xs sm:text-[13px] font-mono-tech text-[#D1D5DB] mb-2">
+                    City &amp; Country *
                   </label>
                   <input
                     id="location"
                     type="text"
+                    required
+                    aria-invalid={Boolean(errors.location)}
+                    aria-describedby={errors.location ? 'location-error' : undefined}
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder="e.g. Geneva, Switzerland"
-                    className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm text-[#F7F5F0] placeholder-[#9CA3AF]/45 focus:outline-none transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all"
                   />
                   {errors.location && (
-                    <span className="text-xs text-rose-400 mt-1 block font-sans-precision">
+                    <span id="location-error" role="alert" className="text-xs text-rose-400 mt-1.5 block font-sans-precision">
                       {errors.location}
                     </span>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="interestArea" className="block text-xs font-mono-tech text-[#B2B8C2] mb-2">
+                  <label htmlFor="interestArea" className="block text-xs sm:text-[13px] font-mono-tech text-[#D1D5DB] mb-2">
                     Nature of Enquiry
                   </label>
                   <select
                     id="interestArea"
                     value={formData.interestArea}
                     onChange={(e) => setFormData({ ...formData, interestArea: e.target.value })}
-                    className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm text-[#F7F5F0] bg-[#0B0D11] focus:outline-none transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] bg-[#0B0D11] transition-all"
                   >
                     <option value="allocation">Concept Allocation Waitlist</option>
                     <option value="private_viewing">Private Atelier Viewing</option>
@@ -233,16 +244,16 @@ export const EnquirySection: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-mono-tech text-[#B2B8C2] mb-2">
+              <fieldset>
+                <legend className="block text-xs sm:text-[13px] font-mono-tech text-[#D1D5DB] mb-2">
                   Bracelet Architecture
-                </label>
+                </legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
-                    className={`flex items-center space-x-3 p-4 rounded-2xl cursor-pointer transition-all ${
+                    className={`flex items-center space-x-3 p-4 min-h-[60px] rounded-2xl cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#C5B28B] ${
                       formData.strapPreference === 'bracelet_hlink'
                         ? 'liquid-glass-elevated border-[#C5B28B]/55 text-[#F7F5F0]'
-                        : 'liquid-glass-surface text-[#9CA3AF]'
+                        : 'liquid-glass-surface text-[#B5BBC5]'
                     }`}
                   >
                     <input
@@ -251,19 +262,19 @@ export const EnquirySection: React.FC = () => {
                       value="bracelet_hlink"
                       checked={formData.strapPreference === 'bracelet_hlink'}
                       onChange={() => setFormData({ ...formData, strapPreference: 'bracelet_hlink' })}
-                      className="accent-[#C5B28B]"
+                      className="w-4 h-4 accent-[#C5B28B] shrink-0"
                     />
-                    <div className="text-xs">
+                    <div className="text-xs sm:text-[13px]">
                       <div className="font-medium text-[#F7F5F0]">Sculpted H-Link Titanium</div>
-                      <div className="text-[11px] text-[#9CA3AF]">Grade 5 titanium · Mirror-lapped chamfers</div>
+                      <div className="text-xs text-[#A8AFB9]">Grade 5 titanium · Mirror-lapped chamfers</div>
                     </div>
                   </label>
 
                   <label
-                    className={`flex items-center space-x-3 p-4 rounded-2xl cursor-pointer transition-all ${
+                    className={`flex items-center space-x-3 p-4 min-h-[60px] rounded-2xl cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#C5B28B] ${
                       formData.strapPreference === 'bracelet_milanese'
                         ? 'liquid-glass-elevated border-[#C5B28B]/55 text-[#F7F5F0]'
-                        : 'liquid-glass-surface text-[#9CA3AF]'
+                        : 'liquid-glass-surface text-[#B5BBC5]'
                     }`}
                   >
                     <input
@@ -272,18 +283,18 @@ export const EnquirySection: React.FC = () => {
                       value="bracelet_milanese"
                       checked={formData.strapPreference === 'bracelet_milanese'}
                       onChange={() => setFormData({ ...formData, strapPreference: 'bracelet_milanese' })}
-                      className="accent-[#C5B28B]"
+                      className="w-4 h-4 accent-[#C5B28B] shrink-0"
                     />
-                    <div className="text-xs">
+                    <div className="text-xs sm:text-[13px]">
                       <div className="font-medium text-[#F7F5F0]">Titanium Milanese Mesh</div>
-                      <div className="text-[11px] text-[#9CA3AF]">Aerospace micro-weave · Deployant clasp</div>
+                      <div className="text-xs text-[#A8AFB9]">Aerospace micro-weave · Deployant clasp</div>
                     </div>
                   </label>
                 </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label htmlFor="message" className="block text-xs font-mono-tech text-[#B2B8C2] mb-2">
+                <label htmlFor="message" className="block text-xs sm:text-[13px] font-mono-tech text-[#D1D5DB] mb-2">
                   Atelier Notes (Optional)
                 </label>
                 <textarea
@@ -292,7 +303,7 @@ export const EnquirySection: React.FC = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Share wrist dimension considerations or questions regarding Calibre C-01..."
-                  className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm text-[#F7F5F0] placeholder-[#9CA3AF]/45 focus:outline-none transition-all resize-none"
+                  className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all resize-none"
                 />
               </div>
 
@@ -300,23 +311,23 @@ export const EnquirySection: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="liquid-glass-btn w-full py-4 px-8 rounded-2xl font-sans-precision uppercase tracking-[0.2em] text-xs font-semibold transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50"
+                  className="liquid-glass-btn w-full min-h-[48px] py-4 px-8 rounded-2xl font-sans-precision uppercase tracking-[0.18em] text-xs sm:text-[13px] font-semibold transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
-                      <Clock className="w-4 h-4 animate-spin" />
+                      <Clock className="w-4 h-4 animate-spin" aria-hidden="true" />
                       <span>Registering Dossier...</span>
                     </>
                   ) : (
                     <>
                       <span>Transmit Atelier Enquiry</span>
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4" aria-hidden="true" />
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="text-center text-xs font-mono-tech text-[#9CA3AF] pt-1">
+              <div className="text-center text-xs font-mono-tech text-[#A8AFB9] pt-1">
                 Strictly confidential · Zero automated solicitations
               </div>
             </form>

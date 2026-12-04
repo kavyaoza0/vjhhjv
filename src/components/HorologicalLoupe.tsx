@@ -137,23 +137,30 @@ export const HorologicalLoupe: React.FC<{
     setIsHovering(true);
   }, []);
 
-  const loupeDiameter = 196;
+  const loupeDiameter = 176;
 
   return (
-    <div className={`w-full flex flex-col space-y-6 ${className}`}>
+    <div className={`w-full flex flex-col space-y-5 sm:space-y-6 ${className}`}>
       {/* Liquid Glass View Selector Bar */}
-      <div className="liquid-glass-capsule p-1.5 rounded-2xl inline-flex items-center gap-1 overflow-x-auto max-w-full self-start">
+      <div
+        role="tablist"
+        aria-label="Macro inspection angles"
+        className="no-scrollbar liquid-glass-capsule p-1.5 rounded-2xl inline-flex items-center gap-1 overflow-x-auto max-w-full self-start"
+      >
         {(Object.keys(VIEW_CONFIGS) as LoupeViewMode[]).map((vKey) => {
           const cfg = VIEW_CONFIGS[vKey];
           const isSelected = vKey === activeView;
           return (
             <button
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
               key={vKey}
               onClick={() => handleSelectView(vKey)}
-              className={`px-4 py-2 text-xs font-sans-precision rounded-xl transition-all whitespace-nowrap shrink-0 focus:outline-none ${
+              className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-xs sm:text-[13px] font-sans-precision rounded-xl transition-all whitespace-nowrap shrink-0 ${
                 isSelected
-                  ? 'bg-white/90 text-[#07080A] font-semibold shadow-sm'
-                  : 'text-[#B5BBC5] hover:text-white hover:bg-white/10'
+                  ? 'bg-white/95 text-[#07080A] font-semibold shadow-sm'
+                  : 'text-[#D1D5DB] hover:text-white hover:bg-white/10'
               }`}
             >
               {cfg.label}
@@ -163,7 +170,7 @@ export const HorologicalLoupe: React.FC<{
       </div>
 
       {/* Main Optical Stage + Liquid Glass Dossier */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
         <div className="lg:col-span-7">
           <div
             ref={containerRef}
@@ -173,7 +180,7 @@ export const HorologicalLoupe: React.FC<{
             onTouchStart={() => setIsHovering(true)}
             onTouchMove={handleTouchMove}
             onTouchEnd={() => setIsHovering(false)}
-            className="relative w-full aspect-square max-h-[580px] liquid-glass-elevated rounded-3xl p-2 overflow-hidden cursor-crosshair select-none group"
+            className="relative w-full aspect-square max-h-[580px] liquid-glass-elevated rounded-3xl p-1.5 sm:p-2 overflow-hidden cursor-crosshair select-none touch-pan-y group"
           >
             <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-[#060709]">
               <img
@@ -183,7 +190,7 @@ export const HorologicalLoupe: React.FC<{
                 className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />
 
-              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/55 via-transparent to-transparent" />
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/60 via-transparent to-transparent" />
 
               {/* Refractive Liquid Glass Optical Loupe */}
               {isHovering && (
@@ -216,37 +223,44 @@ export const HorologicalLoupe: React.FC<{
                     <div className="w-5 h-5 rounded-full border border-[#C5B28B]/45 absolute" />
                   </div>
 
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 liquid-glass-capsule px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech text-[#C5B28B] z-20 tabular-nums">
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 liquid-glass-capsule px-2.5 py-0.5 rounded-full text-xs font-mono-tech text-[#C5B28B] z-20 tabular-nums">
                     {zoomFactor.toFixed(1)}×
                   </div>
                 </div>
               )}
 
               {/* Instruction Bar */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs font-sans-precision text-[#D1D5DB] liquid-glass-capsule px-4 py-2 rounded-2xl pointer-events-none">
-                <span className="flex items-center gap-2">
-                  <Move className="w-3.5 h-3.5 text-[#C5B28B]" />
-                  <span>Move cursor over the watch to deploy the optical loupe</span>
+              <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2 text-xs font-sans-precision text-[#E2E6EE] liquid-glass-capsule px-3.5 sm:px-4 py-2 rounded-2xl pointer-events-none">
+                <span className="flex items-center gap-2 min-w-0">
+                  <Move className="w-3.5 h-3.5 text-[#C5B28B] shrink-0" aria-hidden="true" />
+                  <span className="truncate">Move pointer or finger to deploy loupe</span>
                 </span>
-                <span className="text-[#C5B28B] font-mono-tech text-[11px] hidden sm:inline">
+                <span className="text-[#C5B28B] font-mono-tech text-xs hidden sm:inline shrink-0">
                   Macro Inspection
                 </span>
               </div>
 
               {/* Zoom Factor Selector */}
-              <div className="absolute top-4 right-4 flex items-center space-x-1 liquid-glass-capsule p-1 rounded-xl z-20">
+              <div
+                role="group"
+                aria-label="Loupe magnification"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center space-x-1 liquid-glass-capsule p-1 rounded-xl z-20"
+              >
                 {[2.5, 3.5, 4.5].map((z) => (
                   <button
+                    type="button"
                     key={z}
+                    aria-pressed={zoomFactor === z}
+                    aria-label={`Set magnification to ${z}x`}
                     onClick={(e) => {
                       e.stopPropagation();
                       setZoomFactor(z);
                       horologyAudio.playCrownClick();
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono-tech transition-colors tabular-nums ${
+                    className={`px-2.5 py-1.5 min-w-[40px] min-h-[36px] rounded-lg text-xs font-mono-tech transition-colors tabular-nums ${
                       zoomFactor === z
-                        ? 'bg-white/90 text-[#07080A] font-semibold'
-                        : 'text-[#B5BBC5] hover:text-white'
+                        ? 'bg-white/95 text-[#07080A] font-semibold'
+                        : 'text-[#D1D5DB] hover:text-white'
                     }`}
                   >
                     {z}×
@@ -258,36 +272,36 @@ export const HorologicalLoupe: React.FC<{
         </div>
 
         {/* Liquid Glass Craft Dossier (5 Cols) */}
-        <div className="lg:col-span-5 liquid-glass-surface p-8 rounded-3xl flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-5 liquid-glass-surface p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6">
           <div>
             <div className="flex items-center space-x-2 text-xs font-mono-tech text-[#C5B28B] mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Haute Horlogerie Finition</span>
             </div>
-            <h3 className="font-serif-luxury text-2xl md:text-3xl font-light text-[#F7F5F0] mb-3 leading-snug">
+            <h3 className="font-serif-luxury text-2xl sm:text-3xl font-normal text-[#F7F5F0] mb-3 leading-snug">
               {currentConfig.title}
             </h3>
-            <p className="font-sans-precision text-sm text-[#B2B8C2] font-light leading-relaxed mb-6">
+            <p className="font-sans-precision text-[15px] text-[#C4C9D4] leading-relaxed mb-6">
               {currentConfig.caption}
             </p>
 
-            <div className="border-t border-white/10 pt-5 space-y-3">
+            <div className="border-t border-white/10 pt-4 space-y-2.5">
               {currentConfig.specs.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-xs py-2 border-b border-white/5 font-sans-precision"
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs sm:text-[13px] py-2 border-b border-white/5 font-sans-precision"
                 >
-                  <span className="text-[#9CA3AF] font-mono-tech">{item.label}</span>
-                  <span className="text-[#F7F5F0] font-medium text-right">{item.value}</span>
+                  <span className="text-[#A8AFB9] font-mono-tech">{item.label}</span>
+                  <span className="text-[#F7F5F0] font-medium sm:text-right">{item.value}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="pt-3 flex items-center justify-between text-xs font-mono-tech text-[#9CA3AF] border-t border-white/10">
+          <div className="pt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech text-[#A8AFB9] border-t border-white/10">
             <span className="flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#C5B28B]" />
-              Studio Optical Master
+              <Eye className="w-3.5 h-3.5 text-[#C5B28B]" aria-hidden="true" />
+              <span>Studio Optical Master</span>
             </span>
             <span className="text-[#C5B28B]">CHRONOVA No. 01</span>
           </div>

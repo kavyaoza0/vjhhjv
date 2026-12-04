@@ -217,8 +217,18 @@ export const ScrollToTraverse3D: React.FC = () => {
       }
     });
 
-    // Telephoto 85mm-equivalent macro FOV (26°) eliminates CGI wide-angle distortion
-    const camera = new THREE.PerspectiveCamera(26, width / height, 0.1, 60);
+    // Telephoto 85mm-equivalent macro FOV (26° on landscape; widens gracefully on portrait phones so watch never clips)
+    const getResponsiveFov = (w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      if (aspect >= 1) return 26;
+      const halfBaseRad = THREE.MathUtils.degToRad(26 / 2);
+      const portraitFov = THREE.MathUtils.radToDeg(
+        2 * Math.atan(Math.tan(halfBaseRad) / Math.max(aspect, 0.56))
+      );
+      return Math.min(42, portraitFov);
+    };
+
+    const camera = new THREE.PerspectiveCamera(getResponsiveFov(width, height), width / height, 0.1, 60);
     camera.position.set(...SCROLL_WAYPOINTS[0].pos);
     cameraRef.current = camera;
 
@@ -400,6 +410,7 @@ export const ScrollToTraverse3D: React.FC = () => {
       if (!container) return;
       const w = container.clientWidth || 800;
       const h = container.clientHeight || 500;
+      camera.fov = getResponsiveFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -487,29 +498,30 @@ export const ScrollToTraverse3D: React.FC = () => {
       className="relative text-[#F7F5F0] h-[360vh] border-t border-white/10"
     >
       {/* Sticky Pinned Real-Time 3D Watch Stage */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-20 pb-6 px-4 sm:px-6 md:px-10 overflow-hidden z-20">
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 sm:pb-6 px-4 sm:px-6 md:px-10 lg:px-12 overflow-hidden z-20">
         {/* Clean Minimal Editorial Title Header */}
         <div className="max-w-7xl mx-auto w-full flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/10 pb-3 gap-2 shrink-0">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono-tech text-[#C5B28B] mb-0.5">
-              <Compass className="w-3.5 h-3.5" />
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono-tech text-[#C5B28B] mb-1">
+              <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Real-Time 3D Horology</span>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span className="text-[#9CA3AF]">Drag 360° to Inspect</span>
+              <span className="text-[#B5BBC5]">Drag 360° to Inspect</span>
             </div>
-            <h2 className="font-serif-luxury text-2xl sm:text-3xl font-light tracking-[0.04em] text-[#F7F5F0]">
+            <h2 className="font-serif-luxury text-2xl sm:text-3xl md:text-4xl font-normal tracking-[0.03em] text-[#F7F5F0] leading-tight">
               Chronova No. 01 · Interactive 3D
             </h2>
           </div>
         </div>
 
         {/* Unobstructed 3D Canvas Viewport */}
-        <div className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 my-2 flex items-center justify-center">
+        <div className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 my-1 sm:my-2 flex items-center justify-center">
           <div
             ref={canvasMountRef}
             data-cursor="ORBIT 3D"
             className="w-full h-full cursor-grab active:cursor-grabbing select-none"
-            aria-label="Interactive 3D Watch Model of CHRONOVA No. 01"
+            role="img"
+            aria-label="Interactive 3D Watch Model of CHRONOVA No. 01. Drag to rotate or use controls below to explode components and zoom."
           />
 
           {webglFallback && (
@@ -523,80 +535,85 @@ export const ScrollToTraverse3D: React.FC = () => {
           )}
         </div>
 
-        {/* Minimal Single Bottom Control Bar: Exploded View Toggle + Slider Bar + Zoom In / Zoom Out */}
+        {/* Minimal Single Bottom Control Bar: Exploded View Toggle + Slider Bar + Spaced-Out View + Zoom In / Zoom Out */}
         <div className="w-full flex justify-center shrink-0 z-20">
           <div
-            className="inline-flex flex-wrap items-center justify-center gap-3 px-3.5 py-2 rounded-2xl"
+            role="toolbar"
+            aria-label="3D watch inspection controls"
+            className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl max-w-full"
             style={{
               background:
-                'linear-gradient(145deg, rgba(28, 33, 44, 0.84), rgba(14, 17, 24, 0.88))',
+                'linear-gradient(145deg, rgba(28, 33, 44, 0.88), rgba(14, 17, 24, 0.92))',
               border: '1px solid rgba(255, 255, 255, 0.18)',
               boxShadow:
                 'inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 18px 46px rgba(0, 0, 0, 0.65)',
             }}
           >
             {/* Exploded View Toggle + Continuous Separation Bar + Spaced-Out View */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pr-3 border-r border-white/15">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 sm:pr-3 sm:border-r sm:border-white/15">
               <button
                 type="button"
                 onClick={handleToggleExplodedView}
                 aria-pressed={isExploded}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
                   isExploded
                     ? 'bg-[#C5B28B] text-[#07080A] font-semibold shadow-sm'
                     : 'bg-white/[0.08] text-[#F7F5F0] hover:text-[#C5B28B] border border-white/12'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Exploded View</span>
               </button>
 
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={explodePercent}
-                onChange={(e) => handleSliderExplode(Number(e.target.value))}
-                aria-label="Exploded View separation level"
-                className="w-24 sm:w-32 accent-[#C5B28B] cursor-pointer"
-              />
-              <span className="text-xs font-mono-tech text-[#C5B28B] tabular-nums w-9 text-right">
-                {explodePercent}%
-              </span>
+              <div className="flex items-center gap-2 min-h-[40px] px-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={explodePercent}
+                  onChange={(e) => handleSliderExplode(Number(e.target.value))}
+                  aria-label="Exploded View separation level"
+                  aria-valuetext={`${explodePercent}% separated`}
+                  className="w-20 sm:w-28 md:w-32 h-5 accent-[#C5B28B] cursor-pointer"
+                />
+                <span className="text-xs font-mono-tech text-[#C5B28B] tabular-nums w-9 text-right">
+                  {explodePercent}%
+                </span>
+              </div>
 
               <button
                 type="button"
                 onClick={handleToggleSpacedOut}
                 aria-pressed={isSpacedOut}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
                   isSpacedOut
                     ? 'bg-[#C5B28B] text-[#07080A] font-semibold shadow-sm'
                     : 'bg-white/[0.08] text-[#F7F5F0] hover:text-[#C5B28B] border border-white/12'
                 }`}
               >
-                <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Spaced-Out View</span>
               </button>
             </div>
 
             {/* Zoom In & Zoom Out Buttons Only */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleZoomStep('in')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
                 aria-label="Zoom in"
               >
-                <ZoomIn className="w-3.5 h-3.5" />
+                <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Zoom In</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleZoomStep('out')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
                 aria-label="Zoom out"
               >
-                <ZoomOut className="w-3.5 h-3.5" />
+                <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Zoom Out</span>
               </button>
             </div>

@@ -56,7 +56,7 @@ export const LuxuryCursor: React.FC = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden md:block">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden md:block">
       {/* Outer Magnetic Ring / Loupe Pill */}
       <motion.div
         style={{

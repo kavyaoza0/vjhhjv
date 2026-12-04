@@ -96,7 +96,7 @@ export const MovementSection: React.FC = () => {
     <section
       id="movement"
       ref={sectionRef}
-      className="relative py-28 border-t border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-28 border-t border-white/10 overflow-hidden"
     >
       {/* Subtle Parallax Background */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
@@ -118,28 +118,28 @@ export const MovementSection: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-[#050608] via-[#050608]/80 to-[#050608]" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-6 md:px-12 w-full z-10">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-10 sm:mb-14">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono-tech text-[#C5B28B] mb-2">
+            <div className="flex flex-wrap items-center gap-x-2 text-xs font-mono-tech text-[#C5B28B] mb-2">
               <span>Calibre Architecture</span>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span className="text-[#9CA3AF]">Calibre C-01 Manual Wind</span>
+              <span className="text-[#B5BBC5]">Calibre C-01 Manual Wind</span>
             </div>
-            <h2 className="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.04em] text-[#F7F5F0]" style={{ textWrap: 'balance' }}>
+            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
               The Architecture of Mechanical Time
             </h2>
           </div>
-          <p className="font-sans-precision text-sm text-[#A2A7B0] max-w-md font-light leading-relaxed">
+          <p className="font-sans-precision text-[15px] sm:text-base text-[#B8BEC8] max-w-md leading-relaxed">
             A manual-wind movement engineered from first principles. Inspect each component directly on the exhibition caseback.
           </p>
         </div>
 
         {/* Exhibition Caseback & Liquid Glass Dossier */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch mb-8 sm:mb-10">
           {/* Caseback Photo Stage with Calibrated Hotspots (7 Cols) */}
-          <div className="lg:col-span-7 relative aspect-square max-h-[580px] rounded-3xl liquid-glass-elevated p-2 overflow-hidden group">
+          <div className="lg:col-span-7 relative aspect-square max-h-[580px] rounded-3xl liquid-glass-elevated p-1.5 sm:p-2 overflow-hidden group">
             <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-[#060709]">
               <motion.div
                 style={{ y: focalImageY }}
@@ -152,94 +152,94 @@ export const MovementSection: React.FC = () => {
                   className="w-full h-full object-cover scale-[1.06] select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.08]"
                 />
 
-                <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/55 via-transparent to-transparent" />
+                <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/60 via-transparent to-transparent" />
 
                 {/* Interactive Liquid Glass Callout Pins */}
                 {PRINCIPLES.map((p) => {
                   const isSelected = p.id === selectedPrinciple.id;
                   return (
                     <button
+                      type="button"
                       key={p.id}
                       onClick={() => handleSelect(p)}
+                      aria-pressed={isSelected}
+                      aria-label={`Inspect ${p.title}: ${p.subtitle}`}
                       style={{ left: `${p.hotspot.x}%`, top: `${p.hotspot.y}%` }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 group/pin z-20 focus:outline-none"
-                      title={p.subtitle}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center group/pin z-20 rounded-full"
                     >
-                      <div className="relative flex items-center justify-center">
+                      <span
+                        className={`w-9 h-9 rounded-full transition-all duration-200 flex items-center justify-center ${
+                          isSelected
+                            ? 'liquid-glass-pill border-[#C5B28B] scale-110 shadow-[0_0_24px_rgba(197,178,139,0.45)]'
+                            : 'liquid-glass-capsule hover:scale-105'
+                        }`}
+                      >
                         <span
-                          className={`w-9 h-9 rounded-full transition-all duration-200 flex items-center justify-center ${
-                            isSelected
-                              ? 'liquid-glass-pill border-[#C5B28B] scale-110 shadow-[0_0_24px_rgba(197,178,139,0.45)]'
-                              : 'liquid-glass-capsule hover:scale-105'
+                          className={`w-2.5 h-2.5 rounded-full transition-colors ${
+                            isSelected ? 'bg-[#C5B28B]' : 'bg-white/90'
                           }`}
-                        >
-                          <span
-                            className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                              isSelected ? 'bg-[#C5B28B]' : 'bg-white/85'
-                            }`}
-                          />
-                        </span>
+                        />
+                      </span>
 
-                        <div
-                          className={`absolute bottom-11 left-1/2 -translate-x-1/2 whitespace-nowrap liquid-glass-capsule px-3 py-1 rounded-xl text-[11px] font-sans-precision pointer-events-none transition-all duration-200 ${
-                            isSelected
-                              ? 'text-[#C5B28B] opacity-100'
-                              : 'text-[#D1D5DB] opacity-0 group-hover/pin:opacity-100'
-                          }`}
-                        >
-                          {p.subtitle}
-                        </div>
-                      </div>
+                      <span
+                        className={`hidden sm:block absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap liquid-glass-capsule px-3 py-1 rounded-xl text-xs font-sans-precision pointer-events-none transition-all duration-200 ${
+                          isSelected
+                            ? 'text-[#C5B28B] opacity-100'
+                            : 'text-[#E8ECF2] opacity-0 group-hover/pin:opacity-100 group-focus-visible/pin:opacity-100'
+                        }`}
+                      >
+                        {p.subtitle}
+                      </span>
                     </button>
                   );
                 })}
 
-                <div className="absolute top-4 left-4 liquid-glass-capsule px-4 py-2 rounded-2xl pointer-events-none">
-                  <div className="text-xs font-sans-precision font-medium text-[#F7F5F0]">
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 liquid-glass-capsule px-3.5 sm:px-4 py-2 rounded-2xl pointer-events-none max-w-[85%]">
+                  <div className="text-xs sm:text-[13px] font-sans-precision font-medium text-[#F7F5F0]">
                     Regulating Organ
                   </div>
-                  <div className="text-[11px] font-mono-tech text-[#A5AAB3]">
+                  <div className="text-xs font-mono-tech text-[#B5BBC5]">
                     3 Hz · 21,600 VPH · Free-Sprung Balance
                   </div>
                 </div>
 
-                <div className="absolute bottom-4 left-4 right-4 liquid-glass-capsule px-4 py-2.5 rounded-2xl flex items-center justify-between text-xs font-sans-precision text-[#B0B6C0] pointer-events-none">
-                  <span>Sapphire Exhibition Caseback</span>
-                  <span className="text-[#C5B28B]">Select a pin to inspect</span>
+                <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 liquid-glass-capsule px-3.5 sm:px-4 py-2 rounded-2xl flex items-center justify-between gap-2 text-xs font-sans-precision text-[#D1D5DB] pointer-events-none">
+                  <span className="truncate">Sapphire Exhibition Caseback</span>
+                  <span className="text-[#C5B28B] shrink-0">Select pin</span>
                 </div>
               </motion.div>
             </div>
           </div>
 
           {/* Active Principle Liquid Glass Dossier (5 Cols) */}
-          <div className="lg:col-span-5 liquid-glass-surface p-8 rounded-3xl flex flex-col justify-between">
+          <div className="lg:col-span-5 liquid-glass-surface p-6 sm:p-8 rounded-3xl flex flex-col justify-between">
             <div>
               <div className="flex items-center space-x-2.5 text-xs font-mono-tech text-[#C5B28B] mb-3">
-                <selectedPrinciple.icon className="w-4 h-4" />
+                <selectedPrinciple.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{selectedPrinciple.title}</span>
               </div>
-              <h3 className="font-serif-luxury text-2xl md:text-3xl font-light text-[#F7F5F0] mb-4 leading-snug">
+              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-normal text-[#F7F5F0] mb-4 leading-snug">
                 {selectedPrinciple.subtitle}
               </h3>
-              <p className="font-sans-precision text-sm text-[#B2B8C2] font-light leading-relaxed mb-6">
+              <p className="font-sans-precision text-[15px] text-[#C4C9D4] leading-relaxed mb-6">
                 {selectedPrinciple.description}
               </p>
             </div>
 
             <div className="space-y-4 pt-6 border-t border-white/10">
               <div>
-                <div className="text-[11px] font-mono-tech text-[#9CA3AF]">
+                <div className="text-xs font-mono-tech text-[#A8AFB9]">
                   Technical Parameter
                 </div>
-                <div className="text-sm font-sans-precision text-[#F7F5F0] font-medium mt-1">
+                <div className="text-sm sm:text-[15px] font-sans-precision text-[#F7F5F0] font-medium mt-1 tabular-nums">
                   {selectedPrinciple.specification}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] font-mono-tech text-[#9CA3AF]">
+                <div className="text-xs font-mono-tech text-[#A8AFB9]">
                   Material Composition
                 </div>
-                <div className="text-sm font-sans-precision text-[#C5B28B] mt-1">
+                <div className="text-sm sm:text-[15px] font-sans-precision text-[#C5B28B] mt-1">
                   {selectedPrinciple.materials}
                 </div>
               </div>
@@ -248,26 +248,28 @@ export const MovementSection: React.FC = () => {
         </div>
 
         {/* 5 Mechanical Principles Liquid Glass Switcher */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" role="group" aria-label="Movement components">
           {PRINCIPLES.map((p) => {
             const isSelected = selectedPrinciple.id === p.id;
             return (
               <button
+                type="button"
                 key={p.id}
                 onClick={() => handleSelect(p)}
-                className={`p-5 text-left rounded-2xl transition-all duration-200 focus:outline-none ${
+                aria-pressed={isSelected}
+                className={`p-4 sm:p-5 text-left rounded-2xl transition-all duration-200 min-h-[44px] ${
                   isSelected
-                    ? 'liquid-glass-elevated border-[#C5B28B]/50'
+                    ? 'liquid-glass-elevated border-[#C5B28B]/55'
                     : 'liquid-glass-surface hover:bg-white/[0.06]'
                 }`}
               >
-                <p.icon className={`w-4 h-4 mb-3 ${isSelected ? 'text-[#C5B28B]' : 'text-[#9CA3AF]'}`} />
-                <div className={`text-xs font-sans-precision font-semibold mb-1 ${
-                  isSelected ? 'text-[#F7F5F0]' : 'text-[#B5BBC5]'
+                <p.icon className={`w-4 h-4 mb-2.5 ${isSelected ? 'text-[#C5B28B]' : 'text-[#A8AFB9]'}`} aria-hidden="true" />
+                <div className={`text-sm font-sans-precision font-semibold mb-1 ${
+                  isSelected ? 'text-[#F7F5F0]' : 'text-[#D1D5DB]'
                 }`}>
                   {p.title.split('. ')[1]}
                 </div>
-                <div className="text-[11px] font-sans-precision text-[#9CA3AF] line-clamp-2">
+                <div className="text-xs font-sans-precision text-[#A8AFB9] line-clamp-2 leading-snug">
                   {p.subtitle}
                 </div>
               </button>
@@ -276,8 +278,8 @@ export const MovementSection: React.FC = () => {
         </div>
 
         {/* Conceptual Note */}
-        <div className="mt-6 liquid-glass-surface px-5 py-4 rounded-2xl flex items-start space-x-3 text-xs text-[#A2A7B0] font-sans-precision">
-          <Info className="w-4 h-4 text-[#C5B28B] shrink-0 mt-0.5" />
+        <div className="mt-6 liquid-glass-surface px-4 sm:px-5 py-4 rounded-2xl flex items-start space-x-3 text-xs sm:text-[13px] text-[#B8BEC8] font-sans-precision leading-relaxed">
+          <Info className="w-4 h-4 text-[#C5B28B] shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             <strong className="text-[#F7F5F0] font-medium">Concept Calibre Note:</strong> Calibre C-01 is an original horological concept designed around authentic Swiss mechanical engineering tolerances (21,600 VPH, twin barrels, 72h power reserve).
           </p>

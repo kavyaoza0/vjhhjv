@@ -28,6 +28,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#050608] text-[#F7F5F0] selection:bg-[#C5B28B]/30 selection:text-white flex flex-col relative">
+      {/* Keyboard Skip Navigation Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#C5B28B] focus:text-[#07080A] focus:font-sans-precision focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Ambient Liquid Caustic Light Field for Translucent Glass Refraction */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
         <div className="absolute -top-48 left-1/4 w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.09)_0%,rgba(197,178,139,0.02)_45%,transparent_72%)] blur-3xl" />
@@ -50,7 +58,7 @@ export default function App() {
         onOpenEnquiry={handleOpenEnquiry}
       />
 
-      <main className="flex-1 relative z-10">
+      <main id="main-content" tabIndex={-1} className="flex-1 relative z-10 outline-none">
         {/* 1. Hero Section: Time, Without Distraction */}
         <HeroSection
           onDiscover={() => scrollToSection('traverse')}

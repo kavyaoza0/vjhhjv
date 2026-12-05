@@ -82,6 +82,17 @@ const REVEAL_STAGES: RevealStage[] = [
 export const CinematicReveal: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeStageIdx, setActiveStageIdx] = useState<number>(0);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 1024
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const syncDesktop = () => setIsDesktop(mq.matches);
+    syncDesktop();
+    mq.addEventListener('change', syncDesktop);
+    return () => mq.removeEventListener('change', syncDesktop);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -125,6 +136,7 @@ export const CinematicReveal: React.FC = () => {
 
   useEffect(() => {
     return smoothProgress.on('change', (latest) => {
+      if (!isDesktop) return;
       let idx = 0;
       if (latest < 0.2) idx = 0;
       else if (latest < 0.4) idx = 1;
@@ -138,11 +150,16 @@ export const CinematicReveal: React.FC = () => {
         horologyAudio.playCrownClick();
       }
     });
-  }, [smoothProgress]);
+  }, [smoothProgress, isDesktop]);
 
   const currentStage = REVEAL_STAGES[activeStageIdx];
 
   const jumpToStage = (idx: number) => {
+    if (!isDesktop) {
+      setActiveStageIdx(idx);
+      horologyAudio.playCrownClick();
+      return;
+    }
     if (!containerRef.current) return;
     const containerTop = containerRef.current.offsetTop;
     const containerHeight = containerRef.current.offsetHeight - window.innerHeight;
@@ -164,9 +181,10 @@ export const CinematicReveal: React.FC = () => {
     <section
       id="reveal"
       ref={containerRef}
-      className="relative text-[#F7F5F0] h-[360vh] border-t border-white/10"
+      aria-labelledby="reveal-heading"
+      className="relative text-[#F7F5F0] py-14 sm:py-16 lg:py-0 lg:h-[265vh] border-t border-white/10"
     >
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 sm:pb-8 px-4 sm:px-6 md:px-10 lg:px-12 overflow-hidden z-20">
+      <div className="lg:sticky lg:top-0 lg:min-h-screen w-full flex flex-col justify-between lg:pt-24 lg:pb-8 px-5 sm:px-6 md:px-10 lg:px-12 gap-5 lg:gap-0 lg:overflow-hidden z-20">
         {/* Top Header */}
         <div className="max-w-7xl mx-auto w-full flex items-end justify-between border-b border-white/10 pb-3 sm:pb-4 z-20 shrink-0">
           <div>
@@ -175,7 +193,10 @@ export const CinematicReveal: React.FC = () => {
               <span aria-hidden="true" className="text-white/30">·</span>
               <span className="text-[#B5BBC5]">Depth Sequence</span>
             </div>
-            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
+            <h2
+              id="reveal-heading"
+              className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]"
+            >
               Anatomy of Craft
             </h2>
           </div>
@@ -183,7 +204,7 @@ export const CinematicReveal: React.FC = () => {
           <div className="hidden sm:flex items-center space-x-3 text-xs font-mono-tech text-[#B5BBC5]">
             <span className="flex items-center gap-1.5 text-[#C5B28B]">
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-              <motion.span>{focalDepthMM}</motion.span>
+              {isDesktop ? <motion.span>{focalDepthMM}</motion.span> : <span>{currentStage.depthLabel}</span>}
             </span>
             <span aria-hidden="true" className="text-white/30">·</span>
             <span className="text-[#F7F5F0] tabular-nums">0{activeStageIdx + 1} / 05</span>
@@ -195,17 +216,24 @@ export const CinematicReveal: React.FC = () => {
           {/* Photographic Optical Stage (7 Cols) */}
           <div
             data-cursor="INSPECT"
-            className="lg:col-span-7 relative w-full aspect-[16/10] sm:aspect-[16/10] lg:aspect-[16/11] max-h-[29vh] sm:max-h-[36vh] lg:max-h-[520px] rounded-2xl sm:rounded-3xl liquid-glass-elevated p-1.5 sm:p-2 overflow-hidden group"
+            className="lg:col-span-7 relative w-full aspect-[16/10] sm:aspect-[16/10] lg:aspect-[16/11] max-h-[240px] sm:max-h-[340px] lg:max-h-[520px] rounded-2xl sm:rounded-3xl liquid-glass-elevated p-1.5 sm:p-2 overflow-hidden group"
           >
             <div className="relative w-full h-full rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#060709]">
-              {layers.map((layer) => (
+              {layers.map((layer, layerIdx) => (
                 <motion.div
                   key={layer.stage.id}
-                  style={{
-                    opacity: layer.opacity,
-                    scale: layer.scale,
-                    y: layer.y,
-                  }}
+                  style={
+                    isDesktop
+                      ? {
+                          opacity: layer.opacity,
+                          scale: layer.scale,
+                          y: layer.y,
+                        }
+                      : {
+                          opacity: layerIdx === activeStageIdx ? 1 : 0,
+                          transition: 'opacity 0.35s ease',
+                        }
+                  }
                   className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
                 >
                   <img
@@ -306,10 +334,17 @@ export const CinematicReveal: React.FC = () => {
             </span>
           </div>
           <div className="relative w-full h-[2px] bg-white/15 rounded-full overflow-hidden">
-            <motion.div
-              style={{ scaleX: smoothProgress }}
-              className="absolute inset-0 bg-gradient-to-r from-[#C5B28B] via-[#F7F5F0] to-[#C5B28B] origin-left"
-            />
+            {isDesktop ? (
+              <motion.div
+                style={{ scaleX: smoothProgress }}
+                className="absolute inset-0 bg-gradient-to-r from-[#C5B28B] via-[#F7F5F0] to-[#C5B28B] origin-left"
+              />
+            ) : (
+              <div
+                style={{ transform: `scaleX(${(activeStageIdx + 1) / REVEAL_STAGES.length})` }}
+                className="absolute inset-0 bg-gradient-to-r from-[#C5B28B] via-[#F7F5F0] to-[#C5B28B] origin-left transition-transform duration-300"
+              />
+            )}
           </div>
         </div>
       </div>

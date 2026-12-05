@@ -1,4 +1,5 @@
 import React from 'react';
+import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ScrollToTraverse3D } from './components/ScrollToTraverse3D';
@@ -27,6 +28,7 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#050608] text-[#F7F5F0] selection:bg-[#C5B28B]/30 selection:text-white flex flex-col relative">
       {/* Keyboard Skip Navigation Link */}
       <a
@@ -93,5 +95,6 @@ export default function App() {
       {/* 10. Editorial Footer with Geneva Clock */}
       <Footer onNavigate={scrollToSection} />
     </div>
+    </MotionConfig>
   );
 }

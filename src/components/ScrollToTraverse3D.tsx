@@ -123,6 +123,7 @@ export const ScrollToTraverse3D: React.FC = () => {
   spacedRef.current = isSpacedOut ? 1 : 0;
 
   const [webglFallback, setWebglFallback] = useState<boolean>(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
 
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -145,7 +146,7 @@ export const ScrollToTraverse3D: React.FC = () => {
 
   useEffect(() => {
     return smoothProgress.on('change', (latest) => {
-      if (Math.abs(latest - scrollTargetRef.current) > 0.008) {
+      if (window.innerWidth >= 1024 && Math.abs(latest - scrollTargetRef.current) > 0.008) {
         userOrbitingRef.current = false;
       }
       scrollTargetRef.current = latest;
@@ -156,6 +157,8 @@ export const ScrollToTraverse3D: React.FC = () => {
   useEffect(() => {
     const container = canvasMountRef.current;
     if (!container) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const isSoftwareGl = (() => {
       try {
@@ -173,7 +176,7 @@ export const ScrollToTraverse3D: React.FC = () => {
     })();
 
     const width = container.clientWidth || 960;
-    const height = container.clientHeight || 600;
+    const height = container.clientHeight || 520;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -193,6 +196,7 @@ export const ScrollToTraverse3D: React.FC = () => {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.26;
     renderer.shadowMap.enabled = false;
+    renderer.domElement.setAttribute('aria-hidden', 'true');
     container.appendChild(renderer.domElement);
 
     const handleContextLost = (e: Event) => {
@@ -233,7 +237,7 @@ export const ScrollToTraverse3D: React.FC = () => {
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = !isSoftwareGl;
+    controls.enableDamping = !isSoftwareGl && !prefersReducedMotion;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
     controls.enableZoom = false; // Zoom via dedicated +/- buttons so vertical page scrolling stays smooth
@@ -244,6 +248,57 @@ export const ScrollToTraverse3D: React.FC = () => {
     controls.target.set(...SCROLL_WAYPOINTS[0].lookAt);
     controls.update();
     controlsRef.current = controls;
+
+    // Prevent OrbitControls from calling setPointerCapture / preventDefault on touch pointers
+    // so vertical single-finger swipes over the canvas scroll the page natively.
+    renderer.domElement.style.touchAction = 'pan-y';
+
+    const onTouchPointerDownCapture = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        e.stopPropagation();
+      }
+    };
+    renderer.domElement.addEventListener('pointerdown', onTouchPointerDownCapture, { capture: true });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchAxisLocked: 'x' | 'y' | null = null;
+    const _touchOffset = new THREE.Vector3();
+    const _touchSpherical = new THREE.Spherical();
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchAxisLocked = null;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+
+      if (!touchAxisLocked && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        touchAxisLocked = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      }
+
+      if (touchAxisLocked === 'x') {
+        userOrbitingRef.current = true;
+        const sensitivity = (2 * Math.PI) / Math.max(container.clientWidth || 320, 260);
+        _touchOffset.copy(camera.position).sub(controls.target);
+        _touchSpherical.setFromVector3(_touchOffset);
+        _touchSpherical.theta -= dx * sensitivity * 1.15;
+        _touchOffset.setFromSpherical(_touchSpherical);
+        camera.position.copy(controls.target).add(_touchOffset);
+        controls.update();
+      }
+
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    };
+
+    renderer.domElement.addEventListener('touchstart', onTouchStart, { passive: true });
+    renderer.domElement.addEventListener('touchmove', onTouchMove, { passive: true });
 
     controls.addEventListener('start', () => {
       userOrbitingRef.current = true;
@@ -354,9 +409,11 @@ export const ScrollToTraverse3D: React.FC = () => {
       const hrs = 10 + mins / 60;
       watchHandles.updateTime(hrs, mins % 60, totalSeconds % 60, elapsed);
 
+      const dampRate = prefersReducedMotion ? 40 : 5.2;
+
       // Smooth mechanical damping between assembled, exploded, and spaced-out states
-      currentExplode = THREE.MathUtils.damp(currentExplode, explodeRef.current, 5.2, delta);
-      currentSpaced = THREE.MathUtils.damp(currentSpaced, spacedRef.current, 5.2, delta);
+      currentExplode = THREE.MathUtils.damp(currentExplode, explodeRef.current, dampRate, delta);
+      currentSpaced = THREE.MathUtils.damp(currentSpaced, spacedRef.current, dampRate, delta);
       watchHandles.setExplode(currentExplode, currentSpaced);
 
       // Smooth camera glide: isometric 3/4 view (or wide architectural view in Spaced-Out mode)
@@ -372,7 +429,7 @@ export const ScrollToTraverse3D: React.FC = () => {
         } else {
           sampleWaypoints(scrollTargetRef.current, _camGoal, _lookGoal);
         }
-        const lambda = isSoftwareGl ? 10 : 5.0;
+        const lambda = prefersReducedMotion ? 40 : isSoftwareGl ? 10 : 5.0;
         camera.position.x = THREE.MathUtils.damp(camera.position.x, _camGoal.x, lambda, delta);
         camera.position.y = THREE.MathUtils.damp(camera.position.y, _camGoal.y, lambda, delta);
         camera.position.z = THREE.MathUtils.damp(camera.position.z, _camGoal.z, lambda, delta);
@@ -409,7 +466,7 @@ export const ScrollToTraverse3D: React.FC = () => {
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 800;
-      const h = container.clientHeight || 500;
+      const h = container.clientHeight || 480;
       camera.fov = getResponsiveFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -426,6 +483,9 @@ export const ScrollToTraverse3D: React.FC = () => {
       clearTimeout(frameId);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
+      renderer.domElement.removeEventListener('pointerdown', onTouchPointerDownCapture, { capture: true });
+      renderer.domElement.removeEventListener('touchstart', onTouchStart);
+      renderer.domElement.removeEventListener('touchmove', onTouchMove);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
 
       controls.dispose();
@@ -442,6 +502,69 @@ export const ScrollToTraverse3D: React.FC = () => {
     };
   }, []);
 
+  const orbitCameraBy = (deltaAzimuth: number, deltaPolar: number) => {
+    const cam = cameraRef.current;
+    const ctrl = controlsRef.current;
+    if (!cam || !ctrl) return;
+    userOrbitingRef.current = true;
+
+    _zoomVec.copy(cam.position).sub(ctrl.target);
+    const spherical = new THREE.Spherical().setFromVector3(_zoomVec);
+    spherical.theta += deltaAzimuth;
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi + deltaPolar, ctrl.minPolarAngle, ctrl.maxPolarAngle);
+    _zoomVec.setFromSpherical(spherical);
+    cam.position.copy(ctrl.target).add(_zoomVec);
+    ctrl.update();
+  };
+
+  const resetCameraToView = () => {
+    userOrbitingRef.current = false;
+    explodeAutoCamRef.current = explodePercent > 0;
+    setLiveAnnouncement('Returned camera to default showcase angle.');
+  };
+
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    switch (e.key) {
+      case 'ArrowLeft':
+        e.preventDefault();
+        orbitCameraBy(-0.22, 0);
+        setLiveAnnouncement('Rotated watch left.');
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        orbitCameraBy(0.22, 0);
+        setLiveAnnouncement('Rotated watch right.');
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        orbitCameraBy(0, -0.18);
+        setLiveAnnouncement('Tilted camera upward toward dial.');
+        break;
+      case 'ArrowDown':
+        e.preventDefault();
+        orbitCameraBy(0, 0.18);
+        setLiveAnnouncement('Tilted camera downward toward Calibre C-01 caseback.');
+        break;
+      case '+':
+      case '=':
+        e.preventDefault();
+        handleZoomStep('in');
+        break;
+      case '-':
+      case '_':
+        e.preventDefault();
+        handleZoomStep('out');
+        break;
+      case '0':
+      case 'Home':
+        e.preventDefault();
+        resetCameraToView();
+        break;
+      default:
+        break;
+    }
+  };
+
   const handleToggleExplodedView = () => {
     const nextPercent = explodePercent > 15 ? 0 : 100;
     userOrbitingRef.current = false;
@@ -450,6 +573,11 @@ export const ScrollToTraverse3D: React.FC = () => {
       setIsSpacedOut(false);
     }
     setExplodePercent(nextPercent);
+    setLiveAnnouncement(
+      nextPercent > 0
+        ? 'Exploded View enabled at 100 percent separation.'
+        : 'Exploded View collapsed to assembled watch.'
+    );
     horologyAudio.playCrownClick();
   };
 
@@ -461,6 +589,11 @@ export const ScrollToTraverse3D: React.FC = () => {
       setExplodePercent(100);
     }
     setIsSpacedOut(next);
+    setLiveAnnouncement(
+      next
+        ? 'Spaced-Out View enabled with wide component separation.'
+        : 'Spaced-Out View disabled.'
+    );
     horologyAudio.playCrownClick();
   };
 
@@ -487,6 +620,7 @@ export const ScrollToTraverse3D: React.FC = () => {
     _zoomVec.setLength(nextDist);
     cam.position.copy(ctrl.target).add(_zoomVec);
     ctrl.update();
+    setLiveAnnouncement(direction === 'in' ? 'Zoomed in on timepiece.' : 'Zoomed out from timepiece.');
   };
 
   const isExploded = explodePercent > 0;
@@ -495,37 +629,57 @@ export const ScrollToTraverse3D: React.FC = () => {
     <section
       id="traverse"
       ref={containerRef}
-      className="relative text-[#F7F5F0] h-[360vh] border-t border-white/10"
+      aria-labelledby="traverse-heading"
+      className="relative text-[#F7F5F0] py-14 sm:py-16 lg:py-0 lg:h-[225vh] border-t border-white/10"
     >
-      {/* Sticky Pinned Real-Time 3D Watch Stage */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 sm:pb-6 px-4 sm:px-6 md:px-10 lg:px-12 overflow-hidden z-20">
+      {/* Normal-flow section on mobile/tablet so scrolling is instant; sticky showcase stage on desktop */}
+      <div className="lg:sticky lg:top-0 lg:min-h-screen w-full flex flex-col justify-between lg:pt-24 lg:pb-8 px-6 sm:px-8 md:px-12 gap-5 lg:gap-4 z-20">
         {/* Clean Minimal Editorial Title Header */}
-        <div className="max-w-7xl mx-auto w-full flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/10 pb-3 gap-2 shrink-0">
+        <div className="max-w-7xl mx-auto w-full flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/10 pb-3 sm:pb-4 gap-2 shrink-0">
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono-tech text-[#C5B28B] mb-1">
               <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Real-Time 3D Horology</span>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span className="text-[#B5BBC5]">Drag 360° to Inspect</span>
+              <span className="text-[#B5BBC5]">Drag horizontally or use arrow keys</span>
             </div>
-            <h2 className="font-serif-luxury text-2xl sm:text-3xl md:text-4xl font-normal tracking-[0.03em] text-[#F7F5F0] leading-tight">
+            <h2
+              id="traverse-heading"
+              className="font-serif-luxury text-2xl sm:text-3xl md:text-4xl font-normal tracking-[0.03em] text-[#F7F5F0] leading-tight"
+            >
               Chronova No. 01 · Interactive 3D
             </h2>
           </div>
+
+          <p className="text-xs font-sans-precision text-[#A8AFB9] sm:text-right">
+            Swipe vertically or around frame to scroll
+          </p>
         </div>
 
-        {/* Unobstructed 3D Canvas Viewport */}
-        <div className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 my-1 sm:my-2 flex items-center justify-center">
+        {/* Bounded Interactive 3D Stage Frame with Generous Outer Scroll Gutters on Mobile */}
+        <div className="relative w-[88%] sm:w-[92%] lg:w-full max-w-5xl mx-auto h-[235px] sm:h-[320px] lg:h-auto lg:flex-1 lg:min-h-[300px] lg:max-h-[56vh] flex items-center justify-center">
           <div
             ref={canvasMountRef}
+            tabIndex={0}
+            role="application"
+            aria-roledescription="interactive 3D timepiece viewer"
+            aria-label="Interactive 3D Watch Model of CHRONOVA No. 01. Drag horizontally or use arrow keys to rotate, plus or minus to zoom, and zero to reset view."
+            aria-describedby="traverse-3d-instructions"
+            onKeyDown={handleCanvasKeyDown}
             data-cursor="ORBIT 3D"
-            className="w-full h-full cursor-grab active:cursor-grabbing select-none"
-            role="img"
-            aria-label="Interactive 3D Watch Model of CHRONOVA No. 01. Drag to rotate or use controls below to explode components and zoom."
+            className="w-full h-full rounded-3xl border border-white/12 bg-[#07090D]/50 cursor-grab active:cursor-grabbing select-none overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C5B28B] focus-visible:outline-offset-4"
           />
 
+          <p id="traverse-3d-instructions" className="sr-only">
+            Use Left and Right arrow keys to rotate horizontally, Up and Down arrow keys to tilt vertically, Plus and Minus keys to zoom, and Zero or Home to reset the camera angle. Swipe vertically or outside the 3D frame to continue scrolling the page.
+          </p>
+
+          <div className="sr-only" aria-live="polite" aria-atomic="true">
+            {liveAnnouncement}
+          </div>
+
           {webglFallback && (
-            <div className="absolute inset-0 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center justify-center p-4">
               <img
                 src={watchImages.heroDial}
                 alt="CHRONOVA No. 01 Flagship Watch"
@@ -535,8 +689,8 @@ export const ScrollToTraverse3D: React.FC = () => {
           )}
         </div>
 
-        {/* Minimal Single Bottom Control Bar: Exploded View Toggle + Slider Bar + Spaced-Out View + Zoom In / Zoom Out */}
-        <div className="w-full flex justify-center shrink-0 z-20">
+        {/* Minimal Single Bottom Control Bar + Scroll Breathing Room Below */}
+        <div className="w-full flex flex-col items-center gap-2 shrink-0 z-20">
           <div
             role="toolbar"
             aria-label="3D watch inspection controls"
@@ -555,7 +709,7 @@ export const ScrollToTraverse3D: React.FC = () => {
                 type="button"
                 onClick={handleToggleExplodedView}
                 aria-pressed={isExploded}
-                className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
                   isExploded
                     ? 'bg-[#C5B28B] text-[#07080A] font-semibold shadow-sm'
                     : 'bg-white/[0.08] text-[#F7F5F0] hover:text-[#C5B28B] border border-white/12'
@@ -565,18 +719,19 @@ export const ScrollToTraverse3D: React.FC = () => {
                 <span>Exploded View</span>
               </button>
 
-              <div className="flex items-center gap-2 min-h-[40px] px-1">
+              <div className="flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-1">
                 <input
                   type="range"
                   min={0}
                   max={100}
+                  step={1}
                   value={explodePercent}
                   onChange={(e) => handleSliderExplode(Number(e.target.value))}
                   aria-label="Exploded View separation level"
                   aria-valuetext={`${explodePercent}% separated`}
-                  className="w-20 sm:w-28 md:w-32 h-5 accent-[#C5B28B] cursor-pointer"
+                  className="w-24 sm:w-28 md:w-32 h-6 accent-[#C5B28B] cursor-pointer"
                 />
-                <span className="text-xs font-mono-tech text-[#C5B28B] tabular-nums w-9 text-right">
+                <span className="text-xs font-mono-tech text-[#C5B28B] tabular-nums w-9 text-right" aria-hidden="true">
                   {explodePercent}%
                 </span>
               </div>
@@ -585,7 +740,7 @@ export const ScrollToTraverse3D: React.FC = () => {
                 type="button"
                 onClick={handleToggleSpacedOut}
                 aria-pressed={isSpacedOut}
-                className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
                   isSpacedOut
                     ? 'bg-[#C5B28B] text-[#07080A] font-semibold shadow-sm'
                     : 'bg-white/[0.08] text-[#F7F5F0] hover:text-[#C5B28B] border border-white/12'
@@ -601,8 +756,8 @@ export const ScrollToTraverse3D: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleZoomStep('in')}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
-                aria-label="Zoom in"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
+                aria-label="Zoom in on watch"
               >
                 <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Zoom In</span>
@@ -610,8 +765,8 @@ export const ScrollToTraverse3D: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleZoomStep('out')}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
-                aria-label="Zoom out"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
+                aria-label="Zoom out from watch"
               >
                 <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Zoom Out</span>

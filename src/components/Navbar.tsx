@@ -9,6 +9,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,6 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && mobileMenuOpen) {
         setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -54,22 +56,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
             type="button"
             onClick={() => handleLinkClick('hero')}
             aria-label="CHRONOVA Home"
-            className="font-serif-luxury text-lg sm:text-xl md:text-2xl tracking-[0.2em] sm:tracking-[0.28em] md:tracking-[0.34em] text-[#F7F5F0] hover:text-[#C5B28B] transition-colors whitespace-nowrap shrink-0 min-h-[40px] flex items-center focus-visible:outline-2 focus-visible:outline-[#C5B28B] rounded"
+            className="font-serif-luxury text-lg sm:text-xl md:text-2xl tracking-[0.2em] sm:tracking-[0.28em] md:tracking-[0.34em] text-[#F7F5F0] hover:text-[#C5B28B] transition-colors whitespace-nowrap shrink-0 min-h-[44px] flex items-center rounded"
           >
             CHRONOVA
           </button>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs tracking-[0.16em] uppercase font-sans-precision font-medium text-[#E2E6EE]/85">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs tracking-[0.16em] uppercase font-sans-precision font-medium text-[#E2E6EE]/90">
             {navItems.map((item) => (
               <button
                 type="button"
                 key={item.id}
                 onClick={() => handleLinkClick(item.id)}
-                className="relative transition-colors duration-200 hover:text-[#F7F5F0] py-2 px-1 whitespace-nowrap shrink-0 group rounded"
+                className="relative transition-colors duration-200 hover:text-[#F7F5F0] min-h-[44px] px-1.5 whitespace-nowrap shrink-0 group rounded flex items-center"
               >
                 {item.label}
-                <span className="absolute bottom-1 left-1 right-1 scale-x-0 origin-left h-[1px] bg-gradient-to-r from-[#F7F5F0] to-[#C5B28B] transition-transform duration-300 group-hover:scale-x-100" />
+                <span className="absolute bottom-2 left-1.5 right-1.5 scale-x-0 origin-left h-[1px] bg-gradient-to-r from-[#F7F5F0] to-[#C5B28B] transition-transform duration-300 group-hover:scale-x-100" />
               </button>
             ))}
           </nav>
@@ -79,12 +81,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
             <button
               type="button"
               onClick={onOpenEnquiry}
-              className="liquid-glass-btn px-3.5 sm:px-5 py-2 min-h-[40px] rounded-xl text-xs tracking-[0.14em] sm:tracking-[0.18em] uppercase font-sans-precision font-semibold transition-all duration-200 whitespace-nowrap shrink-0"
+              className="liquid-glass-btn px-4 sm:px-5 py-2 min-h-[44px] rounded-xl text-xs tracking-[0.14em] sm:tracking-[0.18em] uppercase font-sans-precision font-semibold transition-all duration-200 whitespace-nowrap shrink-0"
             >
               Enquire
             </button>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#F7F5F0] hover:bg-white/10 transition-colors"
@@ -92,7 +95,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenEnquiry }) => 
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
         </div>

@@ -19,7 +19,8 @@ export default function App() {
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
     }
   };
 
@@ -38,11 +39,11 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Ambient Liquid Caustic Light Field for Translucent Glass Refraction */}
+      {/* Ambient Liquid Caustic Light Field (Zero-Blur Radial Gradients for 60fps Compositing) */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <div className="absolute -top-48 left-1/4 w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.09)_0%,rgba(197,178,139,0.02)_45%,transparent_72%)] blur-3xl" />
-        <div className="absolute top-[38%] -right-32 w-[620px] h-[620px] rounded-full bg-[radial-gradient(circle,rgba(196,210,232,0.08)_0%,rgba(142,155,176,0.02)_45%,transparent_72%)] blur-3xl" />
-        <div className="absolute -bottom-48 left-[12%] w-[720px] h-[720px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.07)_0%,rgba(140,152,172,0.02)_48%,transparent_75%)] blur-3xl" />
+        <div className="absolute -top-48 left-1/4 w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.085)_0%,rgba(197,178,139,0.025)_42%,transparent_70%)]" />
+        <div className="absolute top-[38%] -right-32 w-[620px] h-[620px] rounded-full bg-[radial-gradient(circle,rgba(196,210,232,0.075)_0%,rgba(142,155,176,0.02)_42%,transparent_70%)]" />
+        <div className="absolute -bottom-48 left-[12%] w-[720px] h-[720px] rounded-full bg-[radial-gradient(circle,rgba(197,178,139,0.065)_0%,rgba(140,152,172,0.02)_45%,transparent_72%)]" />
       </div>
 
       {/* Luxury Magnetic Reticle Cursor */}

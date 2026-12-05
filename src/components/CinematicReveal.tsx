@@ -2,7 +2,6 @@ import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'motion/react';
 import { Eye, Layers, ShieldCheck, Sliders } from 'lucide-react';
 import { watchImages } from '../assets/images';
-import { horologyAudio } from '../utils/audio';
 
 interface RevealStage {
   id: string;
@@ -147,7 +146,6 @@ export const CinematicReveal: React.FC = () => {
       if (idx !== activeStageIdxRef.current) {
         activeStageIdxRef.current = idx;
         setActiveStageIdx(idx);
-        horologyAudio.playCrownClick();
       }
     });
   }, [smoothProgress, isDesktop]);
@@ -157,7 +155,6 @@ export const CinematicReveal: React.FC = () => {
   const jumpToStage = (idx: number) => {
     if (!isDesktop) {
       setActiveStageIdx(idx);
-      horologyAudio.playCrownClick();
       return;
     }
     if (!containerRef.current) return;
@@ -165,8 +162,8 @@ export const CinematicReveal: React.FC = () => {
     const containerHeight = containerRef.current.offsetHeight - window.innerHeight;
     const targetProgress = (idx / (REVEAL_STAGES.length - 1)) * 0.95 + 0.02;
     const targetScroll = containerTop + targetProgress * containerHeight;
-    window.scrollTo({ top: targetScroll, behavior: 'smooth' });
-    horologyAudio.playCrownClick();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: targetScroll, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   const layers = [
@@ -240,6 +237,8 @@ export const CinematicReveal: React.FC = () => {
                     src={layer.stage.image}
                     alt={`${layer.stage.title} — ${layer.stage.subtitle}`}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover select-none"
                   />
                 </motion.div>
@@ -265,6 +264,8 @@ export const CinematicReveal: React.FC = () => {
           <div className="lg:col-span-5 flex flex-col justify-between space-y-3 sm:space-y-4">
             <AnimatePresence mode="wait">
               <motion.div
+                id="reveal-stage-panel"
+                aria-live="polite"
                 key={currentStage.id}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -306,12 +307,13 @@ export const CinematicReveal: React.FC = () => {
                     key={stg.id}
                     onClick={() => jumpToStage(idx)}
                     aria-current={isActive ? 'step' : undefined}
+                    aria-controls="reveal-stage-panel"
                     aria-label={`Stage 0${stg.step}: ${stg.subtitle}`}
                     data-cursor="STAGE"
-                    className={`flex-1 py-2 min-h-[40px] text-center text-xs sm:text-[13px] font-mono-tech rounded-xl transition-all ${
+                    className={`flex-1 py-2 min-h-[44px] text-center text-xs sm:text-[13px] font-mono-tech rounded-xl transition-all ${
                       isActive
                         ? 'bg-white/95 text-[#07080A] font-semibold'
-                        : 'text-[#B5BBC5] hover:text-white hover:bg-white/10'
+                        : 'text-[#C4C9D4] hover:text-white hover:bg-white/10'
                     }`}
                   >
                     0{stg.step}

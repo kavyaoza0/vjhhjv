@@ -1,7 +1,6 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Eye, Move, Sparkles } from 'lucide-react';
 import { watchImages } from '../assets/images';
-import { horologyAudio } from '../utils/audio';
 
 export type LoupeViewMode = 'dial' | 'profile' | 'movement' | 'macroDial' | 'atelier';
 
@@ -87,6 +86,9 @@ const VIEW_CONFIGS: Record<LoupeViewMode, ViewConfig> = {
   },
 };
 
+const VIEW_KEYS = Object.keys(VIEW_CONFIGS) as LoupeViewMode[];
+const LOUPE_DIAMETER = 176;
+
 export const HorologicalLoupe: React.FC<{
   currentView?: LoupeViewMode;
   onViewChange?: (view: LoupeViewMode) => void;
@@ -95,49 +97,84 @@ export const HorologicalLoupe: React.FC<{
   const [activeView, setActiveView] = useState<LoupeViewMode>(currentView);
   const [zoomFactor, setZoomFactor] = useState<number>(3.5);
   const [isHovering, setIsHovering] = useState<boolean>(false);
-  const [loupePos, setLoupePos] = useState<{ x: number; y: number; relX: number; relY: number }>({
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const loupeElemRef = useRef<HTMLDivElement>(null);
+  const loupeBgRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const posRef = useRef<{ x: number; y: number; relX: number; relY: number }>({
     x: 0,
     y: 0,
     relX: 50,
     relY: 50,
   });
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const currentConfig = VIEW_CONFIGS[activeView] || VIEW_CONFIGS.dial;
+
+  const applyLoupeDomPosition = useCallback((x: number, y: number, relX: number, relY: number) => {
+    posRef.current = { x, y, relX, relY };
+    if (loupeElemRef.current) {
+      loupeElemRef.current.style.transform = `translate3d(${x - LOUPE_DIAMETER / 2}px, ${y - LOUPE_DIAMETER / 2}px, 0)`;
+    }
+    if (loupeBgRef.current) {
+      loupeBgRef.current.style.backgroundPosition = `${relX}% ${relY}%`;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isHovering) {
+      const { x, y, relX, relY } = posRef.current;
+      applyLoupeDomPosition(x, y, relX, relY);
+    }
+  }, [isHovering, zoomFactor, activeView, applyLoupeDomPosition]);
 
   const handleSelectView = (v: LoupeViewMode) => {
     setActiveView(v);
     if (onViewChange) onViewChange(v);
-    horologyAudio.playCrownClick();
   };
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % VIEW_KEYS.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + VIEW_KEYS.length) % VIEW_KEYS.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = VIEW_KEYS.length - 1;
 
-    const relX = Math.max(0, Math.min(100, (x / rect.width) * 100));
-    const relY = Math.max(0, Math.min(100, (y / rect.height) * 100));
+    if (nextIdx !== null) {
+      e.preventDefault();
+      handleSelectView(VIEW_KEYS[nextIdx]);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
 
-    setLoupePos({ x, y, relX, relY });
-  }, []);
+  const updateFromClientXY = useCallback(
+    (clientX: number, clientY: number) => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const relX = Math.max(0, Math.min(100, (x / rect.width) * 100));
+      const relY = Math.max(0, Math.min(100, (y / rect.height) * 100));
+      applyLoupeDomPosition(x, y, relX, relY);
+    },
+    [applyLoupeDomPosition]
+  );
 
-  const handleTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-    if (!containerRef.current || e.touches.length === 0) return;
-    const touch = e.touches[0];
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = touch.clientX - rect.left;
-    const y = touch.clientY - rect.top;
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      updateFromClientXY(e.clientX, e.clientY);
+    },
+    [updateFromClientXY]
+  );
 
-    const relX = Math.max(0, Math.min(100, (x / rect.width) * 100));
-    const relY = Math.max(0, Math.min(100, (y / rect.height) * 100));
-
-    setLoupePos({ x, y, relX, relY });
-    setIsHovering(true);
-  }, []);
-
-  const loupeDiameter = 176;
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (e.touches.length === 0) return;
+      updateFromClientXY(e.touches[0].clientX, e.touches[0].clientY);
+      if (!isHovering) setIsHovering(true);
+    },
+    [isHovering, updateFromClientXY]
+  );
 
   return (
     <div className={`w-full flex flex-col space-y-5 sm:space-y-6 ${className}`}>
@@ -147,17 +184,24 @@ export const HorologicalLoupe: React.FC<{
         aria-label="Macro inspection angles"
         className="no-scrollbar liquid-glass-capsule p-1.5 rounded-2xl inline-flex items-center gap-1 overflow-x-auto max-w-full self-start"
       >
-        {(Object.keys(VIEW_CONFIGS) as LoupeViewMode[]).map((vKey) => {
+        {VIEW_KEYS.map((vKey, idx) => {
           const cfg = VIEW_CONFIGS[vKey];
           const isSelected = vKey === activeView;
           return (
             <button
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={`loupe-tab-${vKey}`}
               type="button"
               role="tab"
+              tabIndex={isSelected ? 0 : -1}
               aria-selected={isSelected}
+              aria-controls="loupe-tabpanel"
               key={vKey}
               onClick={() => handleSelectView(vKey)}
-              className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-xs sm:text-[13px] font-sans-precision rounded-xl transition-all whitespace-nowrap shrink-0 ${
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={`px-3.5 sm:px-4 py-2 min-h-[44px] text-xs sm:text-[13px] font-sans-precision rounded-xl transition-all whitespace-nowrap shrink-0 ${
                 isSelected
                   ? 'bg-white/95 text-[#07080A] font-semibold shadow-sm'
                   : 'text-[#D1D5DB] hover:text-white hover:bg-white/10'
@@ -170,14 +214,24 @@ export const HorologicalLoupe: React.FC<{
       </div>
 
       {/* Main Optical Stage + Liquid Glass Dossier */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+      <div
+        id="loupe-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`loupe-tab-${activeView}`}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch"
+      >
         <div className="lg:col-span-7">
           <div
             ref={containerRef}
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
             onMouseMove={handleMouseMove}
-            onTouchStart={() => setIsHovering(true)}
+            onTouchStart={(e) => {
+              if (e.touches.length > 0) {
+                updateFromClientXY(e.touches[0].clientX, e.touches[0].clientY);
+              }
+              setIsHovering(true);
+            }}
             onTouchMove={handleTouchMove}
             onTouchEnd={() => setIsHovering(false)}
             className="relative w-full aspect-square max-h-[580px] liquid-glass-elevated rounded-3xl p-1.5 sm:p-2 overflow-hidden cursor-crosshair select-none touch-pan-y group"
@@ -187,30 +241,32 @@ export const HorologicalLoupe: React.FC<{
                 src={currentConfig.image}
                 alt={currentConfig.title}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />
 
               <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#050608]/60 via-transparent to-transparent" />
 
-              {/* Refractive Liquid Glass Optical Loupe */}
+              {/* GPU-Accelerated Refractive Liquid Glass Optical Loupe (Zero Re-Render Positioning) */}
               {isHovering && (
                 <div
-                  className="absolute pointer-events-none rounded-full overflow-hidden z-30"
+                  ref={loupeElemRef}
+                  aria-hidden="true"
+                  className="absolute top-0 left-0 pointer-events-none rounded-full overflow-hidden z-30 will-change-transform"
                   style={{
-                    width: `${loupeDiameter}px`,
-                    height: `${loupeDiameter}px`,
-                    left: `${loupePos.x - loupeDiameter / 2}px`,
-                    top: `${loupePos.y - loupeDiameter / 2}px`,
+                    width: `${LOUPE_DIAMETER}px`,
+                    height: `${LOUPE_DIAMETER}px`,
                     border: '2px solid rgba(255, 255, 255, 0.5)',
                     boxShadow:
                       'inset 0 0 22px rgba(255, 255, 255, 0.3), 0 24px 60px rgba(0, 0, 0, 0.92)',
                   }}
                 >
                   <div
+                    ref={loupeBgRef}
                     className="w-full h-full"
                     style={{
                       backgroundImage: `url(${currentConfig.image})`,
-                      backgroundPosition: `${loupePos.relX}% ${loupePos.relY}%`,
                       backgroundSize: `${zoomFactor * 100}%`,
                       backgroundRepeat: 'no-repeat',
                     }}
@@ -233,7 +289,7 @@ export const HorologicalLoupe: React.FC<{
               <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2 text-xs font-sans-precision text-[#E2E6EE] liquid-glass-capsule px-3.5 sm:px-4 py-2 rounded-2xl pointer-events-none">
                 <span className="flex items-center gap-2 min-w-0">
                   <Move className="w-3.5 h-3.5 text-[#C5B28B] shrink-0" aria-hidden="true" />
-                  <span className="truncate">Move pointer or finger to deploy loupe</span>
+                  <span className="truncate">Move pointer or touch to engage loupe</span>
                 </span>
                 <span className="text-[#C5B28B] font-mono-tech text-xs hidden sm:inline shrink-0">
                   Macro Inspection
@@ -255,9 +311,8 @@ export const HorologicalLoupe: React.FC<{
                     onClick={(e) => {
                       e.stopPropagation();
                       setZoomFactor(z);
-                      horologyAudio.playCrownClick();
                     }}
-                    className={`px-2.5 py-1.5 min-w-[40px] min-h-[36px] rounded-lg text-xs font-mono-tech transition-colors tabular-nums ${
+                    className={`px-2.5 py-1.5 min-w-[44px] min-h-[44px] rounded-lg text-xs font-mono-tech transition-colors tabular-nums ${
                       zoomFactor === z
                         ? 'bg-white/95 text-[#07080A] font-semibold'
                         : 'text-[#D1D5DB] hover:text-white'
@@ -272,7 +327,7 @@ export const HorologicalLoupe: React.FC<{
         </div>
 
         {/* Liquid Glass Craft Dossier (5 Cols) */}
-        <div className="lg:col-span-5 liquid-glass-surface p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6">
+        <div aria-live="polite" className="lg:col-span-5 liquid-glass-surface p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6">
           <div>
             <div className="flex items-center space-x-2 text-xs font-mono-tech text-[#C5B28B] mb-2">
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { Cpu, Zap, Activity, Clock, ShieldCheck, Info } from 'lucide-react';
 import { watchImages } from '../assets/images';
-import { horologyAudio } from '../utils/audio';
 
 interface HorologicalPrinciple {
   id: string;
@@ -89,16 +88,16 @@ export const MovementSection: React.FC = () => {
 
   const handleSelect = (p: HorologicalPrinciple) => {
     setSelectedPrinciple(p);
-    horologyAudio.playCrownClick();
   };
 
   return (
     <section
       id="movement"
       ref={sectionRef}
+      aria-labelledby="movement-heading"
       className="relative py-16 sm:py-24 lg:py-28 border-t border-white/10 overflow-hidden"
     >
-      {/* Subtle Parallax Background */}
+      {/* Subtle GPU-Composited Parallax Background (Zero Blur Filter Cost) */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
         <motion.div
           style={{
@@ -112,10 +111,12 @@ export const MovementSection: React.FC = () => {
             src={watchImages.casebackCalibre}
             alt=""
             aria-hidden="true"
-            className="w-full h-full object-cover filter blur-[3px] contrast-125 saturate-50"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover opacity-80 contrast-110 saturate-50"
           />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050608] via-[#050608]/80 to-[#050608]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050608] via-[#050608]/85 to-[#050608]" />
       </div>
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full z-10">
@@ -127,7 +128,7 @@ export const MovementSection: React.FC = () => {
               <span aria-hidden="true" className="text-white/30">·</span>
               <span className="text-[#B5BBC5]">Calibre C-01 Manual Wind</span>
             </div>
-            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
+            <h2 id="movement-heading" className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
               The Architecture of Mechanical Time
             </h2>
           </div>
@@ -149,6 +150,8 @@ export const MovementSection: React.FC = () => {
                   src={watchImages.casebackCalibre}
                   alt="Calibre C-01 Mechanical Movement Exhibition Caseback"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover scale-[1.06] select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.08]"
                 />
 
@@ -163,6 +166,7 @@ export const MovementSection: React.FC = () => {
                       key={p.id}
                       onClick={() => handleSelect(p)}
                       aria-pressed={isSelected}
+                      aria-controls="movement-dossier"
                       aria-label={`Inspect ${p.title}: ${p.subtitle}`}
                       style={{ left: `${p.hotspot.x}%`, top: `${p.hotspot.y}%` }}
                       className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center group/pin z-20 rounded-full"
@@ -212,13 +216,19 @@ export const MovementSection: React.FC = () => {
           </div>
 
           {/* Active Principle Liquid Glass Dossier (5 Cols) */}
-          <div className="lg:col-span-5 liquid-glass-surface p-6 sm:p-8 rounded-3xl flex flex-col justify-between">
+          <div
+            id="movement-dossier"
+            role="region"
+            aria-labelledby="movement-dossier-heading"
+            aria-live="polite"
+            className="lg:col-span-5 liquid-glass-surface p-6 sm:p-8 rounded-3xl flex flex-col justify-between"
+          >
             <div>
               <div className="flex items-center space-x-2.5 text-xs font-mono-tech text-[#C5B28B] mb-3">
                 <selectedPrinciple.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{selectedPrinciple.title}</span>
               </div>
-              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-normal text-[#F7F5F0] mb-4 leading-snug">
+              <h3 id="movement-dossier-heading" className="font-serif-luxury text-2xl sm:text-3xl font-normal text-[#F7F5F0] mb-4 leading-snug">
                 {selectedPrinciple.subtitle}
               </h3>
               <p className="font-sans-precision text-[15px] text-[#C4C9D4] leading-relaxed mb-6">
@@ -257,6 +267,7 @@ export const MovementSection: React.FC = () => {
                 key={p.id}
                 onClick={() => handleSelect(p)}
                 aria-pressed={isSelected}
+                aria-controls="movement-dossier"
                 className={`p-4 sm:p-5 text-left rounded-2xl transition-all duration-200 min-h-[44px] ${
                   isSelected
                     ? 'liquid-glass-elevated border-[#C5B28B]/55'

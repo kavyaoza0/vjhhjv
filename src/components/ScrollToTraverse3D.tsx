@@ -6,7 +6,6 @@ import { useScroll, useSpring } from 'motion/react';
 import { Compass, Layers, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { buildWatchModel, WatchAnimationHandles } from '../three/watchModel';
 import { watchImages } from '../assets/images';
-import { horologyAudio } from '../utils/audio';
 
 interface CameraWaypoint {
   t: number;
@@ -190,8 +189,11 @@ export const ScrollToTraverse3D: React.FC = () => {
       return;
     }
 
+    const targetPixelRatio = isSoftwareGl
+      ? 1
+      : Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(targetPixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.26;
@@ -372,6 +374,9 @@ export const ScrollToTraverse3D: React.FC = () => {
     const clock = new THREE.Clock();
     let frameId = 0;
     let disposed = false;
+    let isSectionNearViewport = true;
+    let isPageVisible = document.visibilityState !== 'hidden';
+    let isLoopRunning = false;
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -382,8 +387,9 @@ export const ScrollToTraverse3D: React.FC = () => {
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (disposed || !isSectionNearViewport || !isPageVisible) {
           if (sync) gl.deleteSync(sync);
+          isLoopRunning = false;
           return;
         }
         const state = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
@@ -399,7 +405,10 @@ export const ScrollToTraverse3D: React.FC = () => {
 
     // Anchor hands at classic hero watchmaking time (10:08:35) + continuous real-time motion
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !isSectionNearViewport || !isPageVisible) {
+        isLoopRunning = false;
+        return;
+      }
 
       const delta = Math.min(clock.getDelta(), 0.08);
       const elapsed = clock.getElapsedTime();
@@ -456,17 +465,51 @@ export const ScrollToTraverse3D: React.FC = () => {
       }
     };
 
-    if (isSoftwareGl) {
-      renderer.render(scene, camera);
-      afterDraw(tick);
-    } else {
-      frameId = requestAnimationFrame(tick);
-    }
+    const syncLoopState = () => {
+      if (disposed) return;
+      if (isSectionNearViewport && isPageVisible) {
+        if (!isLoopRunning) {
+          isLoopRunning = true;
+          clock.getDelta();
+          if (isSoftwareGl) {
+            renderer.render(scene, camera);
+            afterDraw(tick);
+          } else {
+            frameId = requestAnimationFrame(tick);
+          }
+        }
+      } else {
+        isLoopRunning = false;
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      }
+    };
+
+    const viewportObserver = new IntersectionObserver(
+      (entries) => {
+        isSectionNearViewport = entries[0]?.isIntersecting ?? true;
+        syncLoopState();
+      },
+      { rootMargin: '300px 0px' }
+    );
+    viewportObserver.observe(containerRef.current || container);
+
+    const handleVisibilityChange = () => {
+      isPageVisible = document.visibilityState !== 'hidden';
+      syncLoopState();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    syncLoopState();
 
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 800;
       const h = container.clientHeight || 480;
+      const ratio = isSoftwareGl
+        ? 1
+        : Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+      renderer.setPixelRatio(ratio);
       camera.fov = getResponsiveFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -481,6 +524,8 @@ export const ScrollToTraverse3D: React.FC = () => {
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      viewportObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       renderer.domElement.removeEventListener('pointerdown', onTouchPointerDownCapture, { capture: true });
@@ -578,7 +623,6 @@ export const ScrollToTraverse3D: React.FC = () => {
         ? 'Exploded View enabled at 100 percent separation.'
         : 'Exploded View collapsed to assembled watch.'
     );
-    horologyAudio.playCrownClick();
   };
 
   const handleToggleSpacedOut = () => {
@@ -594,7 +638,6 @@ export const ScrollToTraverse3D: React.FC = () => {
         ? 'Spaced-Out View enabled with wide component separation.'
         : 'Spaced-Out View disabled.'
     );
-    horologyAudio.playCrownClick();
   };
 
   const handleSliderExplode = (val: number) => {
@@ -709,7 +752,7 @@ export const ScrollToTraverse3D: React.FC = () => {
                 type="button"
                 onClick={handleToggleExplodedView}
                 aria-pressed={isExploded}
-                className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
                   isExploded
                     ? 'bg-[#C5B28B] text-[#07080A] font-semibold shadow-sm'
                     : 'bg-white/[0.08] text-[#F7F5F0] hover:text-[#C5B28B] border border-white/12'
@@ -719,7 +762,7 @@ export const ScrollToTraverse3D: React.FC = () => {
                 <span>Exploded View</span>
               </button>
 
-              <div className="flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-1">
+              <div className="flex items-center gap-2 min-h-[44px] px-1">
                 <input
                   type="range"
                   min={0}
@@ -740,7 +783,7 @@ export const ScrollToTraverse3D: React.FC = () => {
                 type="button"
                 onClick={handleToggleSpacedOut}
                 aria-pressed={isSpacedOut}
-                className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs sm:text-[13px] font-sans-precision font-medium transition-all whitespace-nowrap shrink-0 ${
                   isSpacedOut
                     ? 'bg-[#C5B28B] text-[#07080A] font-semibold shadow-sm'
                     : 'bg-white/[0.08] text-[#F7F5F0] hover:text-[#C5B28B] border border-white/12'
@@ -756,7 +799,7 @@ export const ScrollToTraverse3D: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleZoomStep('in')}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
                 aria-label="Zoom in on watch"
               >
                 <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
@@ -765,7 +808,7 @@ export const ScrollToTraverse3D: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleZoomStep('out')}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs sm:text-[13px] font-sans-precision text-[#E8ECF2] hover:text-[#C5B28B] bg-white/[0.06] hover:bg-white/12 border border-white/12 transition-colors whitespace-nowrap shrink-0"
                 aria-label="Zoom out from watch"
               >
                 <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />

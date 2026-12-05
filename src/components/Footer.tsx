@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUp, Clock } from 'lucide-react';
-import { horologyAudio } from '../utils/audio';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
@@ -9,6 +8,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const [genevaTime, setGenevaTime] = useState('');
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterError, setNewsletterError] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
@@ -30,15 +30,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    horologyAudio.playCrownClick();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) return;
+    const trimmed = newsletterEmail.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setNewsletterError('Please enter a valid email address.');
+      document.getElementById('gazette-email')?.focus();
+      return;
+    }
+    setNewsletterError('');
     setSubscribed(true);
-    horologyAudio.playChime();
     setTimeout(() => {
       setSubscribed(false);
       setNewsletterEmail('');
@@ -96,30 +101,30 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <nav aria-label="Footer chapter links" className="md:col-span-3 space-y-1 text-sm font-sans-precision">
+          <nav aria-label="Footer chapter links" className="md:col-span-3 space-y-0.5 text-sm font-sans-precision">
             <div className="text-[#F7F5F0] font-semibold mb-2">Chapters</div>
             <div>
-              <button type="button" onClick={() => onNavigate('traverse')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[40px] flex items-center">
+              <button type="button" onClick={() => onNavigate('traverse')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[44px] flex items-center">
                 Optical Traverse
               </button>
             </div>
             <div>
-              <button type="button" onClick={() => onNavigate('movement')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[40px] flex items-center">
+              <button type="button" onClick={() => onNavigate('movement')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[44px] flex items-center">
                 Calibre C-01
               </button>
             </div>
             <div>
-              <button type="button" onClick={() => onNavigate('materials')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[40px] flex items-center">
+              <button type="button" onClick={() => onNavigate('materials')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[44px] flex items-center">
                 Materials &amp; Craft
               </button>
             </div>
             <div>
-              <button type="button" onClick={() => onNavigate('studio')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[40px] flex items-center">
+              <button type="button" onClick={() => onNavigate('studio')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[44px] flex items-center">
                 Atelier Loupe
               </button>
             </div>
             <div>
-              <button type="button" onClick={() => onNavigate('collection')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[40px] flex items-center">
+              <button type="button" onClick={() => onNavigate('collection')} className="hover:text-[#C5B28B] transition-colors py-1.5 min-h-[44px] flex items-center">
                 Specifications
               </button>
             </div>
@@ -137,25 +142,38 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 Address registered for private dispatch.
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5">
-                <label htmlFor="gazette-email" className="sr-only">
-                  Email address for The Chronova Gazette
-                </label>
-                <input
-                  id="gazette-email"
-                  type="email"
-                  required
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="collector@domain.com"
-                  className="liquid-glass-input text-sm min-h-[44px] px-3.5 py-2.5 rounded-xl text-[#F7F5F0] placeholder-[#A8AFB9]/60 w-full"
-                />
-                <button
-                  type="submit"
-                  className="liquid-glass-btn text-xs sm:text-[13px] font-sans-precision font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors whitespace-nowrap shrink-0"
-                >
-                  Join
-                </button>
+              <form onSubmit={handleSubscribe} noValidate className="space-y-2">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <label htmlFor="gazette-email" className="sr-only">
+                    Email address for The Chronova Gazette
+                  </label>
+                  <input
+                    id="gazette-email"
+                    type="email"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(newsletterError)}
+                    aria-describedby={newsletterError ? 'gazette-email-error' : undefined}
+                    value={newsletterEmail}
+                    onChange={(e) => {
+                      setNewsletterEmail(e.target.value);
+                      if (newsletterError) setNewsletterError('');
+                    }}
+                    placeholder="collector@domain.com"
+                    className="liquid-glass-input text-sm min-h-[44px] px-3.5 py-2.5 rounded-xl text-[#F7F5F0] placeholder-[#B5BBC5]/80 w-full"
+                  />
+                  <button
+                    type="submit"
+                    className="liquid-glass-btn text-xs sm:text-[13px] font-sans-precision font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Join
+                  </button>
+                </div>
+                {newsletterError && (
+                  <span id="gazette-email-error" role="alert" className="text-xs text-rose-400 block font-sans-precision">
+                    {newsletterError}
+                  </span>
+                )}
               </form>
             )}
           </div>

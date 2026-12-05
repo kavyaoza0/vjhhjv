@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, Copy, Check, Clock, AlertCircle } from 'lucide-react';
-import { horologyAudio } from '../utils/audio';
 
 interface FormState {
   fullName: string;
@@ -42,6 +41,10 @@ export const EnquirySection: React.FC = () => {
     }
 
     setErrors(newErrors);
+    const firstErrorKey = (Object.keys(newErrors) as (keyof FormState)[])[0];
+    if (firstErrorKey) {
+      document.getElementById(firstErrorKey)?.focus();
+    }
     return Object.keys(newErrors).length === 0;
   };
 
@@ -50,14 +53,12 @@ export const EnquirySection: React.FC = () => {
     if (!validate()) return;
 
     setIsSubmitting(true);
-    horologyAudio.playCrownClick();
 
     setTimeout(() => {
       setIsSubmitting(false);
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);
       const code = `CN01-CONCEPT-${randomSuffix}`;
       setSubmittedCode(code);
-      horologyAudio.playChime();
     }, 900);
   };
 
@@ -75,13 +76,13 @@ export const EnquirySection: React.FC = () => {
   };
 
   return (
-    <section id="enquire" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
+    <section id="enquire" aria-labelledby="enquire-heading" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full">
         <div className="text-center mb-10 sm:mb-14">
           <span className="text-xs font-mono-tech text-[#C5B28B] mb-2 block">
             Atelier Consultation · Geneva
           </span>
-          <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
+          <h2 id="enquire-heading" className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
             An Object to Keep
           </h2>
           <p className="font-sans-precision text-[15px] sm:text-base text-[#B8BEC8] max-w-lg mx-auto mt-4 leading-relaxed">
@@ -166,12 +167,13 @@ export const EnquirySection: React.FC = () => {
                     id="fullName"
                     type="text"
                     required
+                    aria-required="true"
                     aria-invalid={Boolean(errors.fullName)}
                     aria-describedby={errors.fullName ? 'fullName-error' : undefined}
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                     placeholder="e.g. Jean-Luc Laurent"
-                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#B5BBC5]/80 transition-all"
                   />
                   {errors.fullName && (
                     <span id="fullName-error" role="alert" className="text-xs text-rose-400 mt-1.5 block font-sans-precision">
@@ -188,12 +190,13 @@ export const EnquirySection: React.FC = () => {
                     id="email"
                     type="email"
                     required
+                    aria-required="true"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="client@domain.com"
-                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#B5BBC5]/80 transition-all"
                   />
                   {errors.email && (
                     <span id="email-error" role="alert" className="text-xs text-rose-400 mt-1.5 block font-sans-precision">
@@ -212,12 +215,13 @@ export const EnquirySection: React.FC = () => {
                     id="location"
                     type="text"
                     required
+                    aria-required="true"
                     aria-invalid={Boolean(errors.location)}
                     aria-describedby={errors.location ? 'location-error' : undefined}
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder="e.g. Geneva, Switzerland"
-                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all"
+                    className="liquid-glass-input w-full min-h-[46px] rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#B5BBC5]/80 transition-all"
                   />
                   {errors.location && (
                     <span id="location-error" role="alert" className="text-xs text-rose-400 mt-1.5 block font-sans-precision">
@@ -303,7 +307,7 @@ export const EnquirySection: React.FC = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Share wrist dimension considerations or questions regarding Calibre C-01..."
-                  className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#A8AFB9]/60 transition-all resize-none"
+                  className="liquid-glass-input w-full rounded-xl px-4 py-3 text-sm sm:text-[15px] text-[#F7F5F0] placeholder-[#B5BBC5]/80 transition-all resize-none"
                 />
               </div>
 

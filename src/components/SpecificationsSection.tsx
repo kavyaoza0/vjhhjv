@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Download, CheckCircle2, AlertCircle } from 'lucide-react';
 import { watchImages } from '../assets/images';
-import { horologyAudio } from '../utils/audio';
 
 interface SpecificationsSectionProps {
   onOpenEnquiry: () => void;
@@ -11,7 +10,6 @@ export const SpecificationsSection: React.FC<SpecificationsSectionProps> = ({ on
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   const handleDownloadSpec = () => {
-    horologyAudio.playCrownClick();
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 4000);
 
@@ -68,7 +66,7 @@ CHRONOVA ATELIER — TIME, WITHOUT DISTRACTION.
   };
 
   return (
-    <section id="collection" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
+    <section id="collection" aria-labelledby="collection-heading" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-10 sm:mb-14">
@@ -76,29 +74,33 @@ CHRONOVA ATELIER — TIME, WITHOUT DISTRACTION.
             <div className="text-xs font-mono-tech text-[#C5B28B] mb-2">
               Flagship Dossier · Ref. CN-01
             </div>
-            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
+            <h2 id="collection-heading" className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
               Collection &amp; Specifications
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={handleDownloadSpec}
-            aria-live="polite"
-            className="liquid-glass-pill inline-flex items-center space-x-2 text-xs sm:text-[13px] font-mono-tech text-[#F7F5F0] hover:text-[#C5B28B] px-4 py-2.5 min-h-[44px] rounded-xl transition-colors whitespace-nowrap shrink-0 self-start md:self-auto"
-          >
-            {downloadSuccess ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                <span>Dossier Downloaded</span>
-              </>
-            ) : (
-              <>
-                <Download className="w-4 h-4 text-[#C5B28B]" aria-hidden="true" />
-                <span>Download Spec Sheet</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-3 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={handleDownloadSpec}
+              className="liquid-glass-pill inline-flex items-center space-x-2 text-xs sm:text-[13px] font-mono-tech text-[#F7F5F0] hover:text-[#C5B28B] px-4 py-2.5 min-h-[44px] rounded-xl transition-colors whitespace-nowrap shrink-0"
+            >
+              {downloadSuccess ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                  <span>Dossier Downloaded</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4 text-[#C5B28B]" aria-hidden="true" />
+                  <span>Download Spec Sheet</span>
+                </>
+              )}
+            </button>
+            <span className="sr-only" role="status" aria-live="polite">
+              {downloadSuccess ? 'CHRONOVA No. 01 technical specification sheet downloaded.' : ''}
+            </span>
+          </div>
         </div>
 
         {/* Flagship Hero Card & Specifications Table */}
@@ -111,6 +113,8 @@ CHRONOVA ATELIER — TIME, WITHOUT DISTRACTION.
                   src={watchImages.heroDial}
                   alt="CHRONOVA No. 01 Flagship Timepiece"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

@@ -8,8 +8,12 @@ export const FilmGrain: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      style={{ backgroundImage: `url("${NOISE_DATA_URI}")`, backgroundRepeat: 'repeat' }}
-      className="pointer-events-none fixed inset-0 z-40 opacity-30 select-none"
+      style={{
+        backgroundImage: `url("${NOISE_DATA_URI}")`,
+        backgroundRepeat: 'repeat',
+        transform: 'translateZ(0)',
+      }}
+      className="pointer-events-none fixed inset-0 z-40 opacity-25 select-none"
     />
   );
 };

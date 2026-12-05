@@ -3,7 +3,7 @@ import { HorologicalLoupe } from './HorologicalLoupe';
 
 export const ShowroomStudio: React.FC = () => {
   return (
-    <section id="studio" className="relative w-full py-16 sm:py-24 lg:py-28 border-t border-white/10 flex flex-col justify-between overflow-hidden">
+    <section id="studio" aria-labelledby="studio-heading" className="relative w-full py-16 sm:py-24 lg:py-28 border-t border-white/10 flex flex-col justify-between overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full z-10 mb-8 sm:mb-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 border-b border-white/10 pb-6">
           <div>
@@ -12,7 +12,7 @@ export const ShowroomStudio: React.FC = () => {
               <span aria-hidden="true" className="text-white/30">·</span>
               <span className="text-[#B5BBC5]">Optical Loupe Inspection</span>
             </div>
-            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
+            <h2 id="studio-heading" className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
               Inspect Chronova No. 01
             </h2>
           </div>

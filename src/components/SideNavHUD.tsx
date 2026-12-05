@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { horologyAudio } from '../utils/audio';
 
 const CHAPTERS = [
   { id: 'hero', num: '01', label: 'Maison' },
@@ -17,30 +16,32 @@ export const SideNavHUD: React.FC<{ onNavigate: (id: string) => void }> = ({ onN
   const [activeSection, setActiveSection] = useState<string>('hero');
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + window.innerHeight * 0.4;
-      for (let i = CHAPTERS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(CHAPTERS[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(CHAPTERS[i].id);
-          break;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.id) {
+            setActiveSection(entry.target.id);
+          }
         }
+      },
+      {
+        rootMargin: '-38% 0px -52% 0px',
+        threshold: 0,
       }
-    };
+    );
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    CHAPTERS.forEach((ch) => {
+      const el = document.getElementById(ch.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
-
-  const handleClick = (id: string) => {
-    onNavigate(id);
-    horologyAudio.playCrownClick();
-  };
 
   return (
     <nav
       aria-label="Page chapters"
-      className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden 2xl:flex flex-col items-end space-y-2.5 liquid-glass-capsule px-3 py-4 rounded-2xl pointer-events-auto"
+      className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden 2xl:flex flex-col items-end space-y-1.5 liquid-glass-capsule px-3 py-3.5 rounded-2xl pointer-events-auto"
     >
       {CHAPTERS.map((ch) => {
         const isActive = activeSection === ch.id;
@@ -48,11 +49,11 @@ export const SideNavHUD: React.FC<{ onNavigate: (id: string) => void }> = ({ onN
           <button
             type="button"
             key={ch.id}
-            onClick={() => handleClick(ch.id)}
+            onClick={() => onNavigate(ch.id)}
             aria-current={isActive ? 'location' : undefined}
             aria-label={`Jump to chapter ${ch.num}: ${ch.label}`}
             data-cursor="GOTO"
-            className="group flex items-center space-x-2.5 py-1 px-1 rounded-lg"
+            className="group flex items-center space-x-2.5 min-h-[36px] py-1.5 px-1.5 rounded-lg"
           >
             <span
               className={`text-xs font-mono-tech tracking-wider transition-all duration-200 ${
@@ -76,7 +77,7 @@ export const SideNavHUD: React.FC<{ onNavigate: (id: string) => void }> = ({ onN
                   width: isActive ? 14 : 5,
                   backgroundColor: isActive ? '#C5B28B' : 'rgba(255, 255, 255, 0.25)',
                 }}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: 0.2 }}
                 className="h-[2px] rounded-full"
               />
             </div>

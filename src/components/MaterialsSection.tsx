@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Layers, Sparkles, Compass, Shield, ZoomIn } from 'lucide-react';
 import { watchImages } from '../assets/images';
-import { horologyAudio } from '../utils/audio';
 
 interface MaterialSpec {
   id: string;
@@ -94,11 +93,10 @@ export const MaterialsSection: React.FC = () => {
 
   const handleSelect = (m: MaterialSpec) => {
     setActiveMaterial(m);
-    horologyAudio.playCrownClick();
   };
 
   return (
-    <section id="materials" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
+    <section id="materials" aria-labelledby="materials-heading" className="py-16 sm:py-24 lg:py-28 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-10 sm:mb-14">
@@ -106,7 +104,7 @@ export const MaterialsSection: React.FC = () => {
             <div className="text-xs font-mono-tech text-[#C5B28B] mb-2">
               Material Integrity · Tactile Metallurgy
             </div>
-            <h2 className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
+            <h2 id="materials-heading" className="font-serif-luxury fluid-section-title font-normal tracking-[0.03em] text-[#F7F5F0]">
               Materials &amp; Hand Craft
             </h2>
           </div>
@@ -127,6 +125,7 @@ export const MaterialsSection: React.FC = () => {
                   key={mat.id}
                   onClick={() => handleSelect(mat)}
                   aria-pressed={isActive}
+                  aria-controls="material-dossier"
                   className={`p-4 sm:p-5 text-left rounded-2xl transition-all duration-200 min-h-[60px] flex items-center justify-between ${
                     isActive
                       ? 'liquid-glass-elevated border-[#C5B28B]/55'
@@ -163,12 +162,20 @@ export const MaterialsSection: React.FC = () => {
           </div>
 
           {/* Macro Specimen Liquid Glass Card (7 Cols) */}
-          <div className="lg:col-span-7 liquid-glass-elevated rounded-3xl overflow-hidden flex flex-col md:flex-row p-1.5 sm:p-2">
+          <div
+            id="material-dossier"
+            role="region"
+            aria-labelledby="material-dossier-heading"
+            aria-live="polite"
+            className="lg:col-span-7 liquid-glass-elevated rounded-3xl overflow-hidden flex flex-col md:flex-row p-1.5 sm:p-2"
+          >
             <div className="md:w-1/2 relative aspect-[16/10] md:aspect-auto md:min-h-full rounded-2xl overflow-hidden bg-[#060709]">
               <img
                 src={activeMaterial.image}
                 alt={activeMaterial.name}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-3 left-3 liquid-glass-capsule px-3 py-1.5 rounded-xl text-xs font-mono-tech text-[#C5B28B] flex items-center gap-1.5">
@@ -184,7 +191,7 @@ export const MaterialsSection: React.FC = () => {
                   <span className="text-[#B5BBC5] tabular-nums">{activeMaterial.hardness}</span>
                 </div>
 
-                <h3 className="font-serif-luxury text-2xl sm:text-[1.75rem] font-normal text-[#F7F5F0] mb-1.5 leading-snug">
+                <h3 id="material-dossier-heading" className="font-serif-luxury text-2xl sm:text-[1.75rem] font-normal text-[#F7F5F0] mb-1.5 leading-snug">
                   {activeMaterial.name}
                 </h3>
                 <div className="text-xs font-mono-tech text-[#A8AFB9] mb-4">
